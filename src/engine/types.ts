@@ -99,6 +99,13 @@ export type InputMode = 'digit' | 'pencil'
 
 export type MoveDirection = 'up' | 'down' | 'left' | 'right'
 
+/** Board snapshot for undo. Mistakes and the timer are not stored here. */
+export interface BoardSnap {
+  values: (number | null)[]
+  pencils: number[][]
+  selected: number | null
+}
+
 export interface SessionState {
   puzzle: Puzzle
   values: (number | null)[]
@@ -114,6 +121,8 @@ export interface SessionState {
   accumulatedMs: number
   /** Clock time when the current running stretch started. `null` if stopped. */
   runAnchorMs: number | null
+  past: BoardSnap[]
+  future: BoardSnap[]
 }
 
 export type SessionAction =
@@ -126,6 +135,8 @@ export type SessionAction =
   | { type: 'mode'; mode: InputMode }
   | { type: 'pause' }
   | { type: 'resume' }
+  | { type: 'undo' }
+  | { type: 'redo' }
 
 export interface RuleReport {
   ok: boolean

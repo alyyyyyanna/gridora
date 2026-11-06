@@ -2,38 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { givenCount, inBand } from '../src/engine/difficulty.ts'
 import { generatePuzzle } from '../src/generate.ts'
+import { listPack, packRequest } from '../src/pack.ts'
 import { prepare, uniqueCompletion } from '../src/engine/solver.ts'
 import { validateComplete } from '../src/engine/validate.ts'
-import type { Difficulty, Puzzle, VariantId } from '../src/engine/types.ts'
+import type { Puzzle } from '../src/engine/types.ts'
 
-interface Spec {
-  variant: VariantId
-  size?: 6 | 9
-  difficulty: Difficulty
-  seed: number
-}
-
-const SPECS: Spec[] = [
-  { variant: 'classic', size: 6, difficulty: 'easy', seed: 1 },
-  { variant: 'classic', size: 6, difficulty: 'medium', seed: 2 },
-  { variant: 'classic', size: 6, difficulty: 'hard', seed: 3 },
-  { variant: 'classic', size: 6, difficulty: 'expert', seed: 4 },
-  { variant: 'classic', size: 6, difficulty: 'extreme', seed: 5 },
-  { variant: 'classic', size: 9, difficulty: 'easy', seed: 11 },
-  { variant: 'classic', size: 9, difficulty: 'extreme', seed: 15 },
-  { variant: 'diagonal', difficulty: 'easy', seed: 21 },
-  { variant: 'diagonal', difficulty: 'hard', seed: 23 },
-  { variant: 'killer', size: 6, difficulty: 'easy', seed: 31 },
-  { variant: 'killer', size: 6, difficulty: 'extreme', seed: 35 },
-  { variant: 'killer', size: 9, difficulty: 'easy', seed: 41 },
-  { variant: 'arrow', difficulty: 'easy', seed: 51 },
-  { variant: 'thermo', difficulty: 'easy', seed: 61 },
-  { variant: 'samurai', difficulty: 'easy', seed: 71 },
-]
+const SPECS = listPack()
 
 test('generated puzzles are unique, rule-legal, and break when a digit is changed', { timeout: 180000 }, () => {
   for (const spec of SPECS) {
-    const puzzle = generatePuzzle(spec)
+    const puzzle = generatePuzzle(packRequest(spec))
     assertPlayable(puzzle)
   }
 })

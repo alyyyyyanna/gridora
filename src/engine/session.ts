@@ -1,5 +1,5 @@
 import { cellLabel } from './labels.ts'
-import type { InputMode, MoveDirection, Puzzle, SessionAction, SessionState } from './types.ts'
+import type { BoardSnap, InputMode, MoveDirection, Puzzle, SessionAction, SessionState } from './types.ts'
 
 export interface SessionOptions {
   now: number
@@ -27,6 +27,8 @@ export function createSession(puzzle: Puzzle, options: SessionOptions): SessionS
     paused: false,
     accumulatedMs: 0,
     runAnchorMs: options.now,
+    past: [],
+    future: [],
   }
 }
 
@@ -43,6 +45,10 @@ export function applySession(state: SessionState, action: SessionAction, now: nu
       return resume(state, now)
     case 'mode':
       return state.mode === action.mode ? state : { ...state, mode: action.mode }
+    case 'undo':
+      return undo(state, now)
+    case 'redo':
+      return redo(state, now)
     default:
       break
   }
@@ -53,15 +59,16 @@ export function applySession(state: SessionState, action: SessionAction, now: nu
     case 'move':
       return move(state, action.direction)
     case 'input':
-      return state.mode === 'pencil'
-        ? togglePencil(state, action.digit)
-        : placeDigit(state, action.digit, now)
+      return remember(
+        state,
+        state.mode === 'pencil' ? togglePencil(state, action.digit) : placeDigit(state, action.digit, now),
+      )
     case 'digit':
-      return placeDigit(state, action.digit, now)
+      return remember(state, placeDigit(state, action.digit, now))
     case 'pencil':
-      return togglePencil(state, action.digit)
+      return remember(state, togglePencil(state, action.digit))
     case 'delete':
-      return erase(state)
+      return remember(state, erase(state))
     default:
       return state
   }
@@ -181,4 +188,89 @@ function finishEntry(
 
 export function isGiven(state: SessionState, index: number): boolean {
   return state.puzzle.givens[index] != null
+}
+
+const HISTORY_LIMIT = 200
+
+function remember(before: SessionState, after: SessionState): SessionState {
+  if (after === before || !boardChanged(before, after)) return after
+  const past = [...before.past, snap(before)]
+  return { ...after, past: past.slice(-HISTORY_LIMIT), future: [] }
+}
+
+function undo(state: SessionState, now: number): SessionState {
+  const entry = state.past[state.past.length - 1]
+  if (!entry) return state
+  return settle(
+    {
+      ...state,
+      values: entry.values.slice(),
+      pencils: entry.pencils.map((marks) => marks.slice()),
+      selected: entry.selected,
+      past: state.past.slice(0, -1),
+      future: [snap(state), ...state.future],
+    },
+    now,
+  )
+}
+
+function redo(state: SessionState, now: number): SessionState {
+  const entry = state.future[0]
+  if (!entry) return state
+  return settle(
+    {
+      ...state,
+      values: entry.values.slice(),
+      pencils: entry.pencils.map((marks) => marks.slice()),
+      selected: entry.selected,
+      past: [...state.past, snap(state)],
+      future: state.future.slice(1),
+    },
+    now,
+  )
+}
+
+function settle(state: SessionState, now: number): SessionState {
+  const failed = state.mistakeLimit != null && state.mistakes >= state.mistakeLimit
+  const solved = state.values.every((value, index) => value === state.puzzle.solution[index])
+  if (failed) {
+    if (state.status === 'lost') return state
+    return freeze(state, 'lost', now)
+  }
+  if (solved) {
+    if (state.status === 'won') return state
+    return freeze(state, 'won', now)
+  }
+  if (state.status === 'playing') return state
+  return { ...state, status: 'playing', paused: false, runAnchorMs: now }
+}
+
+function freeze(state: SessionState, status: 'won' | 'lost', now: number): SessionState {
+  return {
+    ...state,
+    status,
+    paused: false,
+    accumulatedMs: elapsedMs(state, now),
+    runAnchorMs: null,
+  }
+}
+
+function snap(state: SessionState): BoardSnap {
+  return {
+    values: state.values.slice(),
+    pencils: state.pencils.map((marks) => marks.slice()),
+    selected: state.selected,
+  }
+}
+
+function boardChanged(before: SessionState, after: SessionState): boolean {
+  if (before.values.length !== after.values.length) return true
+  for (let index = 0; index < before.values.length; index++) {
+    if (before.values[index] !== after.values[index]) return true
+    const left = before.pencils[index] ?? []
+    const right = after.pencils[index] ?? []
+    if (left.length !== right.length) return true
+    for (let mark = 0; mark < left.length; mark++) if (left[mark] !== right[mark]) return true
+  }
+  return false
 }

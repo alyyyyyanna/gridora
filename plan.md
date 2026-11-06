@@ -54,6 +54,11 @@ Difficulty is the number of given digits. More givens is easier. Cage totals, ar
 - Pause freezes the timer and ignores entries. Resume continues it.
 - The run is won when every cell matches the solution. The timer stops.
 - `mistakeLimit` is optional. Leave it unset and the counter never ends the run. A positive limit stops the run at that many mistakes.
+- Undo and redo step through digits, pencil marks, and deletes. They do not change the mistake count.
+- `saveSession` writes one JSON blob. `loadSession` restores the board, the timer, and the undo stack.
+- `selectionMarks` lists the selected cell's houses, the other cells in those houses, matching digits, and conflicts. `digitStock` counts how many of each digit are still missing.
+- `nextHint` returns the next naked single, hidden single, or forcing cage, arrow, or thermo step.
+- `puzzleCode` is the share string. `dailyRequest` turns a UTC date into one seed. `listPack` is two fixed seeds for every variant and level.
 
 `validateComplete` checks a filled board against the rules. `conflictCells` reports duplicates and finished clues that no longer add up, which is what a later board can highlight. `cellLabel` is the 1-based text for a screen reader.
 
@@ -72,18 +77,23 @@ src/puzzles/thermo.ts
 src/engine/solver.ts         propagation and search
 src/engine/fill.ts           complete grid first
 src/engine/carve.ts          remove givens, keep one solution
-src/engine/session.ts        timer, mistakes, pencil, delete, movement
+src/engine/session.ts        timer, mistakes, pencil, delete, undo, movement
+src/engine/marks.ts          selection highlights and remaining digits
+src/engine/hint.ts           next forcing step
+src/engine/save.ts           save and resume JSON
+src/engine/share.ts          share codes and the daily seed
+src/pack.ts                  fixed seeds for every level
 src/engine/validate.ts       make and break checks
 src/future/extensions.ts     account, leaderboard, and print types only
 ```
 
 ## Left for later
 
-Sign-up, leaderboard, and printing have types in `src/future/extensions.ts` and nothing else. Also still open: the visual design, saving a half-finished game, hint explanations, and a technique grade beside the given-count difficulty.
+Sign-up, leaderboard, and printing have types in `src/future/extensions.ts` and nothing else. The visual design is still open. Hints stop at singles and at cage, arrow, and thermo eliminations that force one digit. Harder chains, such as pairs and wings, are not named yet.
 
 ## Checks
 
-`npm test` generates puzzles, confirms the solution follows that variant, changes a digit and confirms the board is rejected, and confirms the givens have one solution. It also covers the timer, pencil marks, delete, the mistake counter, and Samurai movement across a hole.
+`npm test` builds every packed puzzle, confirms the solution follows that variant, changes a digit and confirms the board is rejected, and confirms the givens have one solution. It also covers the timer, pencil marks, delete, undo, save and resume, hints, share codes, the daily seed, and Samurai movement across a hole.
 
 ## Decisions worth correcting
 
