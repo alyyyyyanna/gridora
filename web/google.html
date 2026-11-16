@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Continue with Google · Gridora</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body class="corners">
+  <a class="skip" href="#content">Skip to content</a>
+  <img class="grid grid-tl" src="/grid-tl.svg" alt="">
+  <main class="auth" id="content">
+    <div class="stack">
+      <a class="brand" href="/">
+        <img class="mark" src="/favicon.svg" alt="">
+        <span>gridora</span>
+        <img class="mark" src="/favicon.svg" alt="">
+      </a>
+      <h1>Continue with Google</h1>
+      <p class="lede">Enter the email on your Google account. It stays on this computer. Gridora does not contact Google.</p>
+      <p class="error" id="form-error" role="alert"></p>
+      <form class="email-form" method="post" action="/api/auth/google">
+        <label class="sr-only" for="email">Google email</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" maxlength="254" required placeholder="you@gmail.com">
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+      <p class="note"><a href="/">Back to sign in</a></p>
+    </div>
+  </main>
+  <img class="grid grid-br" src="/grid-br.svg" alt="">
+</body>
+</html>

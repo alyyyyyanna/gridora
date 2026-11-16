@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 366" fill="none">
+  <g stroke="#1c1b18" stroke-linecap="square">
+    <path stroke-width="1.5" d="M63 3 V363 M123 3 V363 M243 3 V363 M303 3 V363 M3 63 H363 M3 123 H363 M3 243 H363 M3 303 H363"/>
+    <path stroke-width="4" d="M3 3 H363 V363 H3 Z M183 3 V363 M3 183 H363"/>
+  </g>
+  <g fill="#1c1b18" font-family="Nunito, Segoe UI, sans-serif" font-size="28" font-weight="700" text-anchor="middle" dominant-baseline="central">
+    <text x="33" y="33">5</text>
+    <text x="273" y="33">7</text>
+    <text x="153" y="93">3</text>
+    <text x="333" y="93">8</text>
+    <text x="93" y="153">6</text>
+    <text x="213" y="213">4</text>
+    <text x="33" y="273">2</text>
+    <text x="333" y="273">1</text>
+    <text x="93" y="333">9</text>
+    <text x="273" y="333">6</text>
+  </g>
+</svg>

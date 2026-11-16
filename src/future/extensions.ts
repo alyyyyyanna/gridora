@@ -1,7 +1,7 @@
 /**
  * Seams for later product work. The puzzle and session objects are plain data
  * so these can wrap them without changing the rules engine.
- * Nothing here is implemented.
+ * Accounts are stored by src/accounts/service.ts. Leaderboard and print are still types only.
  */
 export interface AccountRecord {
   id: string

@@ -8,6 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test --test-timeout 180000 tests/*.test.ts"
+    "test": "node --test --test-timeout 180000 tests/*.test.ts",
+    "start": "node src/server/main.ts",
+    "dev": "node --watch src/server/main.ts"
   }
 }

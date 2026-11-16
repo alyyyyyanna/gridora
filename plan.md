@@ -1,6 +1,6 @@
 # Gridora
 
-Gridora is a sudoku site for more than one ruleset. This pass is the rules engine only: make a legal puzzle, check it, and play it. The Figma layout, accounts, leaderboard, and printing are not built yet.
+Gridora is a sudoku site for more than one ruleset. The rules engine makes a legal puzzle, checks it, and plays it. Sign-in is a local screen on top of that. The puzzle board, leaderboard, and printing are not built yet.
 
 The playable types are Classic 6×6, Classic 9×9, Diagonal 9×9, Killer 6×6, Killer 9×9, Samurai, Arrow 9×9, and Thermo 9×9. Killer is the sums puzzle. It is not a second ruleset.
 
@@ -85,11 +85,25 @@ src/engine/share.ts          share codes and the daily seed
 src/pack.ts                  fixed seeds for every level
 src/engine/validate.ts       make and break checks
 src/future/extensions.ts     account, leaderboard, and print types only
+src/accounts/service.ts      local accounts and sessions
+src/server/app.ts            sign-in routes
+src/server/pages.ts          auth, play, terms, and privacy pages
+src/server/main.ts           starts the site
+web/                         sign-in styles and corner grids
 ```
+
+## Sign-in
+
+`npm start` serves the site at http://127.0.0.1:4173.
+
+- Email creates an account or signs back into that address. There is no password and no mail is sent.
+- Continue with Google stores the same kind of account. The app does not call Google.
+- Play without signing up opens a guest session and lands on `/play`.
+- Accounts and sessions live in `data/auth.json` on the machine running the server. That folder is not committed.
 
 ## Left for later
 
-Sign-up, leaderboard, and printing have types in `src/future/extensions.ts` and nothing else. The visual design is still open. Hints stop at singles and at cage, arrow, and thermo eliminations that force one digit. Harder chains, such as pairs and wings, are not named yet.
+Leaderboard and printing are still types only in `src/future/extensions.ts`. The puzzle board is not on the sign-in screen. Hints stop at singles and at cage, arrow, and thermo eliminations that force one digit. Harder chains, such as pairs and wings, are not named yet.
 
 ## Checks
 
