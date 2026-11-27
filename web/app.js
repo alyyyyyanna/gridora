@@ -57,6 +57,15 @@ document.querySelector('.top-actions').addEventListener('click', (event) => {
   saveMemory(memory)
   applyChrome()
 })
+const howtoDialog = document.querySelector('#howto')
+document.querySelector('.howto-open').addEventListener('click', () => {
+  const name = pageName().slice(1)
+  howtoDialog.innerHTML = howtoHtml(VARIANTS[name] ? name : null)
+  howtoDialog.showModal()
+})
+howtoDialog.addEventListener('click', (event) => {
+  if (event.target === howtoDialog || event.target.closest('[data-close-howto]')) howtoDialog.close()
+})
 document.querySelector('.nav').addEventListener('click', (event) => {
   const link = event.target.closest('[data-board-size]')
   if (!link) return
@@ -129,6 +138,78 @@ function titleFor(path) {
   if (path === '/help') return 'Help'
   if (path === '/about') return 'About'
   return VARIANTS[path.slice(1)]?.name ?? 'Gridora'
+}
+
+function howtoHtml(variant) {
+  const title = variant ? `How to play ${VARIANTS[variant].name}` : 'How to play'
+  const lessons = variant ? lesson(variant) : Object.keys(VARIANTS).map(lesson).join('')
+  return `<div class="howto-head"><h1>${title}</h1><button class="text-btn" type="button" data-close-howto>Close</button></div>
+    <h2>The buttons</h2>
+    <ul class="control-list">
+      ${control('mode', 'Mode', 'The word mode.')}
+      ${control('trophy', 'Score', ICONS.trophy)}
+      ${control('clock', 'Timer', ICONS.clock)}
+      ${control('miss', 'Mistakes', ICONS.miss)}
+      ${control('gear', 'Settings', ICONS.gear)}
+      ${control('pencil', 'Pencil', ICONS.pencil)}
+      ${control('erase', 'Erase', ICONS.erase)}
+      ${control('undo', 'Undo', ICONS.undo)}
+      ${control('hint', 'Hint', ICONS.hint)}
+    </ul>
+    <h2>What they do</h2>
+    <ul>
+      <li><strong>Mode</strong> chooses Easy, Medium, Hard, Expert, or Evil, and starts a new puzzle. Board size is not in this menu.</li>
+      <li><strong>Score</strong> is the best finish for this type and difficulty. Open it to see recent finished games.</li>
+      <li><strong>Timer</strong> counts up from 00:00. It can be hidden in Settings. There is no time limit.</li>
+      <li><strong>Mistakes</strong> start at 0/3. A wrong digit turns red and adds one. Three mistakes end the round, unless the limit is turned off.</li>
+      <li><strong>Keypad</strong> fills the selected cell. The small number is how many of that digit are left. A digit with none left cannot be entered.</li>
+      <li><strong>Settings</strong> holds sound, the timer, the mistake limit, highlights, and delete progress.</li>
+      <li><strong>Pencil</strong> writes a small candidate instead of a final digit.</li>
+      <li><strong>Erase</strong> clears your digit or pencil marks. Given numbers stay.</li>
+      <li><strong>Undo</strong> steps back one move, including a mistake.</li>
+      <li><strong>Hint</strong> fills one cell. You get three hints.</li>
+    </ul>
+    <h2>Game play</h2>
+    ${lessons}`
+}
+
+function control(id, label, icon) {
+  const mark = id === 'mode' ? '<strong>mode</strong>' : icon
+  return `<li>${mark}<span>${label}</span></li>`
+}
+
+function lesson(variant) {
+  const info = VARIANTS[variant]
+  return `<section><h2>${info.name}</h2>${demoFor(variant)}<p>${info.rule}</p><p>${playSteps(variant)}</p></section>`
+}
+
+function demoFor(variant) {
+  if (variant === 'classic') {
+    return `<div class="demo" style="grid-template-columns:repeat(3,1fr)" aria-hidden="true"><span class="given">5</span><span></span><span>3</span><span></span><span class="given">1</span><span></span><span>4</span><span></span><span class="given">2</span></div>`
+  }
+  if (variant === 'diagonal') {
+    return `<div class="demo demo-x" style="grid-template-columns:repeat(3,1fr)" aria-hidden="true"><span class="given">2</span><span></span><span>4</span><span></span><span class="given">5</span><span></span><span>7</span><span></span><span class="given">8</span></div>`
+  }
+  if (variant === 'killer') {
+    return `<div class="demo demo-cage" style="grid-template-columns:repeat(2,1fr)" aria-hidden="true"><span class="given">2</span><span>6</span><span>1</span><span class="given">3</span></div>`
+  }
+  if (variant === 'samurai') {
+    return `<div class="demo-samurai" aria-hidden="true"><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span></div>`
+  }
+  if (variant === 'arrow') {
+    return `<div class="demo-line" aria-hidden="true"><span class="circle given">4</span><span class="shaft">→</span><span>1</span><span class="shaft">→</span><span>3</span></div>`
+  }
+  return `<div class="demo-line" aria-hidden="true"><span class="bulb given">2</span><span class="shaft">—</span><span>5</span><span class="shaft">—</span><span>8</span></div>`
+}
+
+function playSteps(variant) {
+  const shared = 'Select a cell, then type or use the keypad. Blue numbers are given and stay. A correct digit you enter stays in the normal ink so it can still be erased.'
+  if (variant === 'classic') return `${shared} On 9×9, each row, column, and 3×3 box uses 1–9 once. On 6×6, each row, column, and 2×3 box uses 1–6 once. Choose the size from the Classic menu.`
+  if (variant === 'diagonal') return `${shared} Both dashed diagonals also use 1–9 once. The dashes sit behind the digits.`
+  if (variant === 'killer') return `${shared} A dashed cage shows its total in the corner. Digits in that cage add up to the total and do not repeat. Classic and Killer both offer 6×6 and 9×9 from their menu.`
+  if (variant === 'samurai') return `${shared} Solve the five grids together. A corner grid and the center grid share one 3×3 box, so those cells belong to both.`
+  if (variant === 'arrow') return `${shared} The circled digit equals the sum of the digits along its arrow.`
+  return `${shared} From the round bulb toward the tip, each digit is greater than the one before it.`
 }
 
 function renderHome() {
@@ -539,7 +620,7 @@ async function freshGame(variant, size, difficulty) {
   if (busy) return
   busy = true
   try {
-    const response = await fetch('/api/puzzle', {
+    const response = await fetch('/api?path=api/puzzle', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ variant, size, difficulty }),
@@ -667,7 +748,7 @@ async function hint() {
   if (!game || game.status !== 'playing' || game.hintsUsed >= 3 || busy) return
   busy = true
   try {
-    const response = await fetch('/api/hint', {
+    const response = await fetch('/api?path=api/hint', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ puzzle: game.puzzle, values: game.values }),
