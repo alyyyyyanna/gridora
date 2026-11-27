@@ -1,0 +1,811 @@
+import { emptyProgress, forgetResult, loadMemory, logMove, recordResult, saveMemory, scoreFor } from './memory.js'
+import { setSound } from './sound.js'
+
+const MODES = [
+  ['easy', 'Easy'],
+  ['medium', 'Medium'],
+  ['hard', 'Hard'],
+  ['expert', 'Expert'],
+  ['extreme', 'Evil'],
+]
+
+const VARIANTS = {
+  classic: { name: 'Classic', sizes: [6, 9], rule: 'Each row, column, and box contains every digit once.' },
+  diagonal: { name: 'Diagonal', sizes: [9], rule: 'Classic 9×9, and both main diagonals also contain each digit once.' },
+  killer: { name: 'Killer', sizes: [6, 9], rule: 'Classic rules, plus cages. Digits in a cage do not repeat and add up to the cage total.' },
+  samurai: { name: 'Samurai', sizes: [9], rule: 'Five 9×9 grids. Each corner grid shares one box with the center.' },
+  arrow: { name: 'Arrow', sizes: [9], rule: 'The digit in the circle is the sum of the digits along the arrow.' },
+  thermo: { name: 'Thermo', sizes: [9], rule: 'Digits strictly increase from the bulb to the tip.' },
+}
+
+const ICONS = {
+  gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.8h3.6l.5 2.2a6.2 6.2 0 0 1 1.7.9l2-1.1 2.5 2.5-1.1 2c.4.5.7 1.1.9 1.7l2.2.5v3.6l-2.2.5a6.2 6.2 0 0 1-.9 1.7l1.1 2-2.5 2.5-2-1.1a6.2 6.2 0 0 1-1.7.9l-.5 2.2h-3.6l-.5-2.2a6.2 6.2 0 0 1-1.7-.9l-2 1.1-2.5-2.5 1.1-2a6.2 6.2 0 0 1-.9-1.7l-2.2-.5V9.5l2.2-.5c.2-.6.5-1.2.9-1.7l-1.1-2 2.5-2.5 2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 3.8 20.2 9.8 8.6 21.2 3.2 21.6 3.6 16.2 14.2 3.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.6 5.4 18.6 11.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 16.2 8.6 21.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  erase: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.2 20.2 10 11.2 19H6.2L3.6 16.4 12.6 7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 14.2 14.2 9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21.2h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 7.2H4.4V3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 7a7.4 7.4 0 1 1-1.2 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  hint: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4v1.5M4.8 6.2l1.1 1.1M19.2 6.2l-1.1 1.1M3.4 12.2h1.6M19 12.2h1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.4 14.2a4.4 4.4 0 1 1 7.2 0c-.5.7-1.1 1.2-1.2 2.3H9.6c-.1-1.1-.7-1.6-1.2-2.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 18.2h4.8M10.2 20.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v6.2a4 4 0 0 1-8 0V3.6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.2H5.2a2.6 2.6 0 0 0 2.6 3.4M16 6.2h2.8a2.6 2.6 0 0 1-2.6 3.4M12 13.8v2.4M9.2 20.4h5.6M10.2 16.2h3.6v4.2h-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="6.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9.6V13l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 4.6a7.6 7.6 0 0 1 3.2 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.2 4.2v2.6h-2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  miss: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 8.8 15.2 15.2M15.2 8.8 8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+}
+
+const COLORS = [
+  ['blue', '#d7e8f8'],
+  ['sage', '#d7ead9'],
+  ['lilac', '#e6dff6'],
+  ['sand', '#f4e7cb'],
+  ['rose', '#f8dbe2'],
+  ['slate', '#d9e0e8'],
+  ['mint', '#d4f0ea'],
+  ['amber', '#f8e4c4'],
+]
+
+const memory = loadMemory()
+const view = document.querySelector('#view')
+let game = null
+let busy = false
+let asking = false
+
+applyChrome()
+setSound(memory.settings.sound)
+render()
+window.setInterval(paintTimer, 250)
+document.querySelector('.top-actions').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-theme-set]')
+  if (!button) return
+  memory.theme = button.dataset.themeSet
+  saveMemory(memory)
+  applyChrome()
+})
+document.querySelector('.nav').addEventListener('click', (event) => {
+  const link = event.target.closest('[data-board-size]')
+  if (!link) return
+  event.preventDefault()
+  const variant = link.getAttribute('href').slice(1)
+  const size = Number(link.dataset.boardSize)
+  memory.choices[variant] = { ...choice(variant), size }
+  saveMemory(memory)
+  const menu = link.closest('details')
+  if (menu) menu.open = false
+  applyChrome()
+  if (pageName() === `/${variant}`) render()
+  else location.assign(`/${variant}`)
+})
+document.querySelector('.nav').addEventListener('toggle', (event) => {
+  const opened = event.target
+  if (!opened.open) return
+  for (const menu of document.querySelectorAll('.size-nav')) {
+    if (menu !== opened) menu.open = false
+  }
+}, true)
+document.addEventListener('keydown', onKey)
+document.addEventListener('click', onClick)
+
+function pageName() {
+  const path = location.pathname.length > 1 && location.pathname.endsWith('/')
+    ? location.pathname.slice(0, -1)
+    : location.pathname
+  return path || '/'
+}
+
+function applyChrome() {
+  document.documentElement.dataset.theme = memory.theme === 'dark' ? 'dark' : 'light'
+  document.documentElement.dataset.color = memory.color || 'blue'
+  const active = memory.theme === 'dark' ? 'dark' : 'light'
+  for (const button of document.querySelectorAll('[data-theme-set]')) {
+    button.setAttribute('aria-pressed', button.dataset.themeSet === active ? 'true' : 'false')
+  }
+  const path = pageName()
+  for (const link of document.querySelectorAll('.nav a, .brand')) {
+    if (link.dataset.boardSize) continue
+    const on = link.getAttribute('href') === path
+    if (on) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+  for (const summary of document.querySelectorAll('.size-nav summary')) {
+    const href = summary.parentElement.querySelector('[data-board-size]')?.getAttribute('href')
+    if (href === path) summary.setAttribute('aria-current', 'page')
+    else summary.removeAttribute('aria-current')
+  }
+  for (const link of document.querySelectorAll('[data-board-size]')) {
+    const variant = link.getAttribute('href').slice(1)
+    link.setAttribute('aria-pressed', Number(link.dataset.boardSize) === choice(variant).size ? 'true' : 'false')
+  }
+}
+
+function render() {
+  const path = pageName()
+  document.title = path === '/' ? 'Gridora' : `${titleFor(path)} · Gridora`
+  if (path === '/') renderHome()
+  else if (VARIANTS[path.slice(1)]) renderGame(path.slice(1))
+  else if (path === '/settings') renderSettings()
+  else if (path === '/help') renderPlain('Help', 'This page is empty for now.')
+  else if (path === '/about') renderPlain('About', 'This page is empty for now.')
+  else renderPlain('Page not found', 'That page is not part of Gridora.')
+}
+
+function titleFor(path) {
+  if (path === '/settings') return 'Settings'
+  if (path === '/help') return 'Help'
+  if (path === '/about') return 'About'
+  return VARIANTS[path.slice(1)]?.name ?? 'Gridora'
+}
+
+function renderHome() {
+  game = null
+  view.innerHTML = `<section class="home"><p>Gridora is a home for sudoku and a few of its variants.</p></section>`
+}
+
+function renderPlain(heading, text) {
+  game = null
+  view.innerHTML = `<section class="sheet"><h1>${heading}</h1><p>${text}</p></section>`
+}
+
+function choice(variant) {
+  const info = VARIANTS[variant]
+  const saved = memory.choices[variant] ?? {}
+  const size = info.sizes.includes(saved.size) ? saved.size : info.sizes.includes(9) ? 9 : info.sizes[0]
+  const difficulty = MODES.some(([id]) => id === saved.difficulty) ? saved.difficulty : 'easy'
+  return { size, difficulty }
+}
+
+function renderGame(variant) {
+  const picked = choice(variant)
+  memory.choices[variant] = picked
+  const info = VARIANTS[variant]
+  const key = `${variant}-${picked.size}-${picked.difficulty}`
+  const saved = memory.saved[key]
+  if (saved?.puzzle) {
+    game = saved
+    if (game.status === 'playing') game.anchor = Date.now()
+    view.innerHTML = gameShell(variant, info, picked, boardHtml())
+    return
+  }
+  view.innerHTML = gameShell(variant, info, picked, `<p class="note">Making a puzzle…</p>`)
+  void freshGame(variant, picked.size, picked.difficulty)
+}
+
+function gameShell(variant, info, picked, stage) {
+  const span = gridSpan(variant, picked)
+  return `<section class="play" data-variant="${variant}">
+    <div class="table">
+      <aside class="stats">
+        ${modeControl(variant, info, picked)}
+        <button class="stat" type="button" data-action="trophy" aria-label="Highest score">${ICONS.trophy}<span id="score">${formatScore(bestScore())}</span></button>
+        <p class="stat">${ICONS.clock}<span id="timer">${timerText()}</span></p>
+        <p class="stat">${ICONS.miss}<span id="mistakes">${mistakeText()}</span></p>
+      </aside>
+      <div class="stage" id="stage" style="--cols:${span.cols};--rows:${span.rows}">${stage}</div>
+      <div class="tools">
+        <a class="tool" href="/settings" aria-label="Settings">${ICONS.gear}</a>
+        <button class="tool" type="button" data-action="pencil" aria-pressed="${game?.pencil ? 'true' : 'false'}" aria-label="Pencil">${ICONS.pencil}</button>
+        <button class="tool" type="button" data-action="erase" aria-label="Erase">${ICONS.erase}</button>
+        <button class="tool" type="button" data-action="undo" aria-label="Undo">${ICONS.undo}</button>
+        <button class="tool" type="button" data-action="hint" aria-label="Hint">${hintLabel()}</button>
+      </div>
+    </div>
+  </section>`
+}
+
+function gridSpan(variant, picked) {
+  if (game?.puzzle) return { cols: game.puzzle.cols, rows: game.puzzle.rows }
+  if (variant === 'samurai') return { cols: 21, rows: 21 }
+  return { cols: picked.size, rows: picked.size }
+}
+
+function modeControl(_variant, _info, picked) {
+  const modes = MODES.map(([id, label]) => `<button type="button" data-mode="${id}" aria-pressed="${picked.difficulty === id ? 'true' : 'false'}">${label}</button>`).join('')
+  return `<details class="mode-pick"><summary>mode</summary><div class="mode-menu">${modes}<button type="button" data-action="new">New puzzle</button></div></details>`
+}
+
+function bestScore() {
+  if (!game) return 0
+  return memory.scores[game.key]?.best ?? 0
+}
+
+function formatScore(value) {
+  return Number(value || 0).toLocaleString('en-US')
+}
+
+function timerText() {
+  if (!memory.settings.timer) return '—'
+  return formatTime(game ? elapsed() : 0)
+}
+
+function mistakeText() {
+  const count = game?.mistakes ?? 0
+  if (!memory.settings.mistakeLimit) return String(count)
+  return `${count}/3`
+}
+
+function hintLabel() {
+  const left = Math.max(0, 3 - (game?.hintsUsed ?? 0))
+  return `${ICONS.hint}<span class="sr-only"> ${left} left</span>`
+}
+
+function boardHtml() {
+  if (!game) return ''
+  const puzzle = game.puzzle
+  const marks = houseMarks()
+  const stock = stockOf()
+  const shaped = puzzle.cells.length !== puzzle.rows * puzzle.cols
+  const cells = []
+  for (let row = 0; row < puzzle.rows; row++) {
+    for (let col = 0; col < puzzle.cols; col++) {
+      const index = puzzle.indexAt[row][col]
+      if (index == null) {
+        cells.push('<span class="cell hole"></span>')
+        continue
+      }
+      const given = puzzle.givens[index] != null
+      const value = game.values[index]
+      const wrong = value != null && !given && value !== puzzle.solution[index]
+      const classes = ['cell']
+      if (given) classes.push('given')
+      if (wrong) classes.push('wrong')
+      if (game.selected === index) classes.push('selected')
+      if (memory.settings.highlightHouses && marks.peers.has(index)) classes.push('peer')
+      if (memory.settings.highlightSame && marks.same.has(index)) classes.push('same')
+      if (thick(puzzle, row, col, 1, 0)) classes.push('thick-r')
+      if (thick(puzzle, row, col, 0, 1)) classes.push('thick-b')
+      if (shaped && missingSide(puzzle, row, col, -1, 0)) classes.push('edge-t')
+      if (shaped && missingSide(puzzle, row, col, 1, 0)) classes.push('edge-b')
+      if (shaped && missingSide(puzzle, row, col, 0, -1)) classes.push('edge-l')
+      if (shaped && missingSide(puzzle, row, col, 0, 1)) classes.push('edge-r')
+      const sum = cageSum(index)
+      const body = value == null ? marksHtml(game.pencils[index] ?? []) : `${value}`
+      cells.push(`<button class="${classes.join(' ')}" type="button" data-cell="${index}" aria-label="${cellName(row, col, value, given)}">${sum}${body}</button>`)
+    }
+  }
+  const overlay = shapesHtml(puzzle)
+  const end = endHtml()
+  const pad = stock.map((item) => {
+    const hidden = !memory.settings.showRemaining
+    const blocked = !hidden && item.remaining <= 0
+    const pressed = game.lightning && game.locked === item.digit
+    return `<button class="digit" type="button" data-digit="${item.digit}" ${blocked ? 'disabled' : ''} aria-pressed="${pressed ? 'true' : 'false'}">${item.digit}${hidden ? '' : `<small>${item.remaining}</small>`}</button>`
+  }).join('')
+  const track = shaped ? 'minmax(0, 1fr)' : '1fr'
+  return `<div class="board-wrap"><div class="board${shaped ? ' shaped' : ''}" style="--cols:${puzzle.cols};--rows:${puzzle.rows};grid-template-columns:repeat(${puzzle.cols},${track});grid-template-rows:repeat(${puzzle.rows},${track})">${cells.join('')}${overlay}</div></div>
+    ${end}
+    <div class="pad" style="grid-template-columns:repeat(${stock.length},minmax(0,1fr))">${pad}</div>
+    ${asking ? trophyHtml() : ''}`
+}
+
+function marksHtml(marks) {
+  if (marks.length === 0) return ''
+  const slots = Array.from({ length: 9 }, () => '')
+  for (const digit of marks) slots[digit - 1] = String(digit)
+  return `<span class="marks">${slots.map((slot) => `<span>${slot}</span>`).join('')}</span>`
+}
+
+function cageSum(index) {
+  const cage = game.puzzle.cages.find((item) => item.cells.includes(index) && cornerOf(item) === index)
+  if (!cage) return ''
+  return `<span class="cage-sum">${cage.sum}</span>`
+}
+
+function cageLines(puzzle) {
+  if (!puzzle.cages?.length) return ''
+  const lines = []
+  for (const cage of puzzle.cages) {
+    const members = new Set(cage.cells)
+    for (const index of cage.cells) {
+      const { row, col } = puzzle.cells[index]
+      const inside = (nextRow, nextCol) => {
+        const next = puzzle.indexAt[nextRow]?.[nextCol]
+        return next != null && members.has(next)
+      }
+      if (!inside(row - 1, col)) lines.push(`<line x1="${col}" y1="${row}" x2="${col + 1}" y2="${row}"/>`)
+      if (!inside(row + 1, col)) lines.push(`<line x1="${col}" y1="${row + 1}" x2="${col + 1}" y2="${row + 1}"/>`)
+      if (!inside(row, col - 1)) lines.push(`<line x1="${col}" y1="${row}" x2="${col}" y2="${row + 1}"/>`)
+      if (!inside(row, col + 1)) lines.push(`<line x1="${col + 1}" y1="${row}" x2="${col + 1}" y2="${row + 1}"/>`)
+    }
+  }
+  return lines.join('')
+}
+
+function cornerOf(cage) {
+  return cage.cells.slice().sort((left, right) => {
+    const a = game.puzzle.cells[left]
+    const b = game.puzzle.cells[right]
+    return a.row - b.row || a.col - b.col
+  })[0]
+}
+
+function shapesHtml(puzzle) {
+  const diagonal = puzzle.variant === 'diagonal'
+    ? `<g class="diag-lines"><line x1="0.15" y1="0.15" x2="${puzzle.cols - 0.15}" y2="${puzzle.rows - 0.15}"/><line x1="${puzzle.cols - 0.15}" y1="0.15" x2="0.15" y2="${puzzle.rows - 0.15}"/></g>`
+    : ''
+  const cages = cageLines(puzzle)
+  const arrows = (puzzle.arrows ?? []).map((arrow) => {
+    const points = [arrow.bulb, ...arrow.shaft].map(centerOf).join(' ')
+    const bulb = centerOf(arrow.bulb).split(' ')
+    return `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="0.07" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-head)"/><circle cx="${bulb[0]}" cy="${bulb[1]}" r="0.32" fill="var(--paper)" stroke="currentColor" stroke-width="0.06"/>`
+  }).join('')
+  const thermos = (puzzle.thermos ?? []).map((thermo) => {
+    const points = thermo.cells.map(centerOf).join(' ')
+    const bulb = centerOf(thermo.cells[0]).split(' ')
+    return `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="0.28" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${bulb[0]}" cy="${bulb[1]}" r="0.36" fill="currentColor"/>`
+  }).join('')
+  if (!diagonal && !cages && !arrows && !thermos) return ''
+  return `<svg class="overlay" viewBox="0 0 ${puzzle.cols} ${puzzle.rows}"><defs><marker id="arrow-head" markerUnits="userSpaceOnUse" markerWidth="0.42" markerHeight="0.42" refX="0.32" refY="0.21" orient="auto"><path d="M0 0 L0.42 0.21 L0 0.42 Z" fill="currentColor"/></marker></defs>${diagonal}<g class="cage-lines">${cages}</g><g class="arrow-lines">${arrows}</g><g class="thermo-lines">${thermos}</g></svg>`
+}
+
+function centerOf(index) {
+  const cell = game.puzzle.cells[index]
+  return `${cell.col + 0.5} ${cell.row + 0.5}`
+}
+
+function missingSide(puzzle, row, col, dRow, dCol) {
+  const nextRow = row + dRow
+  const nextCol = col + dCol
+  if (nextRow < 0 || nextCol < 0 || nextRow >= puzzle.rows || nextCol >= puzzle.cols) return true
+  return puzzle.indexAt[nextRow][nextCol] == null
+}
+
+function thick(puzzle, row, col, dCol, dRow) {
+  const nextRow = row + dRow
+  const nextCol = col + dCol
+  if (nextRow >= puzzle.rows || nextCol >= puzzle.cols) return false
+  const next = puzzle.indexAt[nextRow][nextCol]
+  if (next == null) return true
+  if (dCol === 1) return (col + 1) % puzzle.boxCols === 0
+  return (row + 1) % puzzle.boxRows === 0
+}
+
+function houseMarks() {
+  const peers = new Set()
+  const same = new Set()
+  const index = game.selected
+  if (index == null) return { peers, same }
+  if (memory.settings.highlightHouses) {
+    for (const house of game.puzzle.houses) {
+      if (!house.cells.includes(index)) continue
+      for (const cell of house.cells) if (cell !== index) peers.add(cell)
+    }
+  }
+  const digit = game.values[index]
+  if (memory.settings.highlightSame && digit != null) {
+    game.values.forEach((value, cell) => {
+      if (value === digit) same.add(cell)
+    })
+  }
+  return { peers, same }
+}
+
+function stockOf() {
+  const total = Array(game.puzzle.digits + 1).fill(0)
+  const placed = Array(game.puzzle.digits + 1).fill(0)
+  for (const digit of game.puzzle.solution) total[digit] += 1
+  for (const digit of game.values) if (digit != null) placed[digit] += 1
+  const stock = []
+  for (let digit = 1; digit <= game.puzzle.digits; digit++) {
+    stock.push({ digit, remaining: total[digit] - placed[digit] })
+  }
+  return stock
+}
+
+function endHtml() {
+  if (!game || game.status === 'playing') return game?.note ? `<p class="note">${game.note}</p>` : ''
+  if (game.status === 'won') {
+    const score = scoreFor(game, memory.settings.timer)
+    return `<div class="end"><p>Solved. Score ${score}.</p><button class="text-btn" type="button" data-action="new">New puzzle</button></div>`
+  }
+  return `<div class="end"><p>Three mistakes. This round is over.</p><button class="text-btn" type="button" data-action="new">New puzzle</button></div>`
+}
+
+function trophyHtml() {
+  const bucket = memory.scores[game.key] ?? { best: 0, games: [] }
+  const rows = bucket.games.filter((item) => item.won).slice(0, 8)
+  const list = rows.length
+    ? `<ul>${rows.map((item) => `<li>${item.score} points · ${formatTime(item.elapsedMs)} · ${item.mistakes} mistakes</li>`).join('')}</ul>`
+    : '<p>No finished game for this board and difficulty yet.</p>'
+  return `<div class="end"><p>Best score: ${bucket.best}</p><p>A finished game starts from a base for its difficulty, then loses 8 points per second while the timer is on, 120 per mistake, and 180 per hint.</p>${list}<button class="text-btn" type="button" data-action="close-trophy">Close</button></div>`
+}
+
+function cellName(row, col, value, given) {
+  const place = `Row ${row + 1}, column ${col + 1}`
+  if (value == null) return place
+  return `${place}, ${given ? 'given' : 'entered'} ${value}`
+}
+
+function renderSettings() {
+  game = null
+  const s = memory.settings
+  view.innerHTML = `<section class="sheet"><h1>Settings</h1>
+    ${toggle('sound', 'Sound', 'A quiet original loop. Loudness follows this device.', s.sound)}
+    ${toggle('timer', 'Timer', 'Show a count-up clock. There is no time limit.', s.timer)}
+    ${toggle('mistakeLimit', 'Mistake limit', 'Three mistakes end the round. Turn this off to keep counting with no limit.', s.mistakeLimit)}
+    ${toggle('highlightHouses', 'Highlight row and column', 'The row, column, and box of the selected cell use the theme color.', s.highlightHouses)}
+    <div class="setting"><div><strong>Theme color</strong><p>Eight colors for the highlight.</p></div><div class="colors">${COLORS.map(([id, hex]) => `<button class="swatch" type="button" data-color="${id}" style="background:${hex}" aria-label="${id}" aria-pressed="${memory.color === id ? 'true' : 'false'}"></button>`).join('')}</div></div>
+    ${toggle('highlightSame', 'Highlight same number', 'Other cells with the selected digit use the theme color.', s.highlightSame)}
+    ${toggle('showRemaining', 'Show remaining numbers', 'Counts under the keypad. A digit with none left cannot be entered.', s.showRemaining)}
+    <p class="links"><a href="/help">Help</a><a href="/about">About</a></p>
+    <div class="wipe"><p>Delete saved games, scores, and the move history. Settings stay.</p>
+    <div class="row"><button class="danger" type="button" data-action="ask-wipe">Delete progress</button></div>
+    ${asking ? '<p>Delete all progress? This cannot be undone.</p><div class="row"><button class="danger" type="button" data-action="wipe">Delete</button><button class="text-btn" type="button" data-action="keep">Keep</button></div>' : ''}
+    </div></section>`
+}
+
+function toggle(key, label, detail, on) {
+  return `<label class="setting"><span><strong>${label}</strong><p>${detail}</p></span><input data-setting="${key}" type="checkbox" ${on ? 'checked' : ''}></label>`
+}
+
+function onClick(event) {
+  const target = event.target.closest('[data-action], [data-cell], [data-digit], [data-mode], [data-color]')
+  if (!target || !view.contains(target)) return
+  if (target.dataset.cell != null) select(Number(target.dataset.cell))
+  else if (target.dataset.digit != null) chooseDigit(Number(target.dataset.digit))
+  else if (target.dataset.mode) pickMode(target.dataset.mode)
+  else if (target.dataset.sizePick != null) pickSize(Number(target.dataset.sizePick))
+  else if (target.dataset.color) pickColor(target.dataset.color)
+  else act(target.dataset.action)
+}
+
+function onKey(event) {
+  if (!game || event.target.closest('input, select, textarea')) return
+  if (event.key === 'Backspace' || event.key === 'Delete') {
+    event.preventDefault()
+    erase()
+    return
+  }
+  const arrows = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
+  if (arrows[event.key]) {
+    event.preventDefault()
+    move(arrows[event.key])
+    return
+  }
+  if (/^[1-9]$/.test(event.key)) chooseDigit(Number(event.key))
+}
+
+document.addEventListener('change', (event) => {
+  const setting = event.target.dataset?.setting
+  if (setting) {
+    memory.settings[setting] = event.target.checked
+    if (setting === 'sound') setSound(memory.settings.sound)
+    saveMemory(memory)
+    return
+  }
+  if (event.target.dataset?.size != null) {
+    const variant = pageName().slice(1)
+    const size = Number(event.target.value)
+    memory.choices[variant] = { ...choice(variant), size }
+    saveMemory(memory)
+    render()
+  }
+})
+
+function act(name) {
+  if (name === 'pencil') {
+    if (!game) return
+    game.pencil = !game.pencil
+    commit()
+    render()
+  } else if (name === 'lightning') {
+    if (!game) return
+    game.lightning = !game.lightning
+    if (!game.lightning) game.locked = null
+    commit()
+    render()
+  } else if (name === 'erase') erase()
+  else if (name === 'undo') undo()
+  else if (name === 'hint') void hint()
+  else if (name === 'new') void freshFromPage()
+  else if (name === 'trophy') { asking = true; render() }
+  else if (name === 'close-trophy') { asking = false; render() }
+  else if (name === 'ask-wipe') { asking = true; render() }
+  else if (name === 'keep') { asking = false; render() }
+  else if (name === 'wipe') {
+    emptyProgress(memory)
+    game = null
+    asking = false
+    saveMemory(memory)
+    render()
+  }
+}
+
+function pickMode(difficulty) {
+  const variant = pageName().slice(1)
+  memory.choices[variant] = { ...choice(variant), difficulty }
+  saveMemory(memory)
+  render()
+}
+
+function pickSize(size) {
+  const variant = pageName().slice(1)
+  memory.choices[variant] = { ...choice(variant), size }
+  saveMemory(memory)
+  render()
+}
+
+function pickColor(color) {
+  memory.color = color
+  saveMemory(memory)
+  applyChrome()
+  render()
+}
+
+async function freshFromPage() {
+  const variant = pageName().slice(1)
+  const picked = choice(variant)
+  delete memory.saved[`${variant}-${picked.size}-${picked.difficulty}`]
+  game = null
+  saveMemory(memory)
+  render()
+}
+
+async function freshGame(variant, size, difficulty) {
+  if (busy) return
+  busy = true
+  try {
+    const response = await fetch('/api/puzzle', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ variant, size, difficulty }),
+    })
+    const body = await response.json()
+    if (!response.ok) throw new Error(body.error || 'The puzzle could not be made')
+    const key = `${variant}-${size}-${difficulty}`
+    game = {
+      key,
+      puzzle: body,
+      values: body.givens.slice(),
+      pencils: body.cells.map(() => []),
+      selected: null,
+      mistakes: 0,
+      hintsUsed: 0,
+      past: [],
+      future: [],
+      pencil: false,
+      lightning: false,
+      locked: null,
+      status: 'playing',
+      elapsedMs: 0,
+      anchor: Date.now(),
+      recorded: false,
+      resultId: null,
+      note: '',
+    }
+    memory.saved[key] = game
+    logMove(memory, game, 'new', null, null)
+    saveMemory(memory)
+    const picked = choice(variant)
+    if (pageName() === `/${variant}` && `${variant}-${picked.size}-${picked.difficulty}` === key) render()
+  } catch (error) {
+    if (pageName() === `/${variant}`) {
+      view.querySelector('#stage').innerHTML = `<p class="blocked">${error.message}</p>`
+    }
+  } finally {
+    busy = false
+  }
+}
+
+function select(index) {
+  if (!game || game.status !== 'playing') return
+  game.selected = index
+  logMove(memory, game, 'select', index, null)
+  if (game.lightning && game.locked != null) {
+    place(game.locked)
+    return
+  }
+  commit()
+  paintStage()
+}
+
+function chooseDigit(digit) {
+  if (!game || game.status !== 'playing') return
+  if (game.lightning) {
+    game.locked = digit
+    commit()
+    if (game.selected != null) place(digit)
+    else paintStage()
+    return
+  }
+  place(digit)
+}
+
+function place(digit) {
+  if (!game || game.status !== 'playing') return
+  const index = game.selected
+  if (index == null || game.puzzle.givens[index] != null) return
+  if (!Number.isInteger(digit) || digit < 1 || digit > game.puzzle.digits) return
+  if (game.lightning && game.locked != null && digit !== game.locked) return
+  const item = stockOf().find((entry) => entry.digit === digit)
+  if (memory.settings.showRemaining && item && item.remaining <= 0 && game.values[index] !== digit) return
+  if (game.pencil) {
+    if (game.values[index] != null) return
+    remember()
+    const marks = (game.pencils[index] ?? []).slice()
+    const at = marks.indexOf(digit)
+    if (at >= 0) marks.splice(at, 1)
+    else marks.push(digit)
+    marks.sort((a, b) => a - b)
+    game.pencils[index] = marks
+    logMove(memory, game, 'pencil', index, digit)
+  } else {
+    if (game.values[index] === digit) return
+    remember()
+    game.values[index] = digit
+    game.pencils[index] = []
+    if (digit !== game.puzzle.solution[index]) game.mistakes += 1
+    logMove(memory, game, 'digit', index, digit)
+  }
+  game.note = ''
+  finish()
+  commit()
+  paintStage()
+}
+
+function erase() {
+  if (!game || game.status !== 'playing') return
+  const index = game.selected
+  if (index == null || game.puzzle.givens[index] != null) return
+  if (game.values[index] == null && (game.pencils[index] ?? []).length === 0) return
+  remember()
+  if (game.values[index] != null) game.values[index] = null
+  else game.pencils[index] = []
+  logMove(memory, game, 'erase', index, null)
+  finish()
+  commit()
+  paintStage()
+}
+
+function undo() {
+  if (!game || game.past.length === 0) return
+  const snap = game.past.pop()
+  const resultId = game.resultId
+  game.future.push(snapshot())
+  applySnap(snap)
+  if (!snap.recorded && resultId) forgetResult(memory, game.key, resultId)
+  logMove(memory, game, 'undo', game.selected, null)
+  commit()
+  paintStage()
+}
+
+async function hint() {
+  if (!game || game.status !== 'playing' || game.hintsUsed >= 3 || busy) return
+  busy = true
+  try {
+    const response = await fetch('/api/hint', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ puzzle: game.puzzle, values: game.values }),
+    })
+    const body = await response.json()
+    const hint = body.hint
+    if (!hint || hint.cell == null || hint.digit == null) {
+      game.note = 'No hint is available for this board.'
+      paintStage()
+      return
+    }
+    remember()
+    game.selected = hint.cell
+    game.values[hint.cell] = hint.digit
+    game.pencils[hint.cell] = []
+    game.hintsUsed += 1
+    game.note = ''
+    logMove(memory, game, 'hint', hint.cell, hint.digit)
+    finish()
+    commit()
+    paintStage()
+  } catch {
+    game.note = 'The hint could not be loaded.'
+    paintStage()
+  } finally {
+    busy = false
+  }
+}
+
+function move(direction) {
+  if (!game) return
+  if (game.selected == null) {
+    const first = game.puzzle.indexAt.flat().find((index) => index != null)
+    if (first != null) select(first)
+    return
+  }
+  const cell = game.puzzle.cells[game.selected]
+  const step = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[direction]
+  let row = cell.row + step[0]
+  let col = cell.col + step[1]
+  while (row >= 0 && col >= 0 && row < game.puzzle.rows && col < game.puzzle.cols) {
+    const next = game.puzzle.indexAt[row][col]
+    if (next != null) {
+      select(next)
+      return
+    }
+    row += step[0]
+    col += step[1]
+  }
+}
+
+function remember() {
+  game.past.push(snapshot())
+  if (game.past.length > 100) game.past.shift()
+  game.future = []
+}
+
+function snapshot() {
+  return {
+    values: game.values.slice(),
+    pencils: game.pencils.map((marks) => marks.slice()),
+    selected: game.selected,
+    mistakes: game.mistakes,
+    hintsUsed: game.hintsUsed,
+    status: game.status,
+    elapsedMs: elapsed(),
+    recorded: game.recorded,
+    resultId: game.resultId,
+  }
+}
+
+function applySnap(snap) {
+  game.values = snap.values.slice()
+  game.pencils = snap.pencils.map((marks) => marks.slice())
+  game.selected = snap.selected
+  game.mistakes = snap.mistakes
+  game.hintsUsed = snap.hintsUsed
+  game.status = snap.status
+  game.elapsedMs = snap.elapsedMs
+  game.anchor = Date.now()
+  game.recorded = snap.recorded
+  game.resultId = snap.resultId
+}
+
+function finish() {
+  if (game.status !== 'playing') return
+  if (memory.settings.mistakeLimit && game.mistakes >= 3) {
+    game.elapsedMs = elapsed()
+    game.status = 'lost'
+    if (!game.recorded) recordResult(memory, game, false, memory.settings.timer)
+    return
+  }
+  const solved = game.values.every((value, index) => value === game.puzzle.solution[index])
+  if (!solved) return
+  game.elapsedMs = elapsed()
+  game.status = 'won'
+  if (!game.recorded) recordResult(memory, game, true, memory.settings.timer)
+}
+
+function commit() {
+  if (!game) return
+  if (game.status === 'playing') {
+    game.elapsedMs = elapsed()
+    game.anchor = Date.now()
+  }
+  memory.saved[game.key] = game
+  saveMemory(memory)
+}
+
+function elapsed() {
+  if (!game) return 0
+  if (game.status !== 'playing') return game.elapsedMs
+  return game.elapsedMs + Math.max(0, Date.now() - game.anchor)
+}
+
+function paintTimer() {
+  const node = document.querySelector('#timer')
+  if (node && memory.settings.timer) node.textContent = formatTime(game ? elapsed() : 0)
+}
+
+function paintStage() {
+  const stage = document.querySelector('#stage')
+  if (!stage || !game) return
+  const shell = stage.closest('.play')
+  stage.innerHTML = boardHtml()
+  const pencil = shell?.querySelector('[data-action="pencil"]')
+  if (pencil) pencil.setAttribute('aria-pressed', game.pencil ? 'true' : 'false')
+  const hint = shell?.querySelector('[data-action="hint"]')
+  if (hint) hint.innerHTML = hintLabel()
+  const score = document.querySelector('#score')
+  const mistakes = document.querySelector('#mistakes')
+  if (score) score.textContent = formatScore(bestScore())
+  if (mistakes) mistakes.textContent = mistakeText()
+}
+
+function formatTime(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}

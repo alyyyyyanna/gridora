@@ -4,11 +4,10 @@ import { startServer } from './app.ts'
 const port = portFrom(process.env.PORT)
 const running = await startServer({
   port,
-  dataFile: path.join(process.cwd(), 'data', 'auth.json'),
   webRoot: path.join(import.meta.dirname, '../../web'),
 })
 
-console.log(`Gridora sign-in at ${running.url}`)
+console.log(`Gridora at ${running.url}`)
 
 function portFrom(value: string | undefined): number {
   const parsed = Number(value ?? 4173)

@@ -54,93 +54,43 @@ test('guest session has no email', async () => {
   }
 })
 
-test('sign-in pages and account routes work', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'gridora-auth-'))
+test('home page serves the puzzle types and a classic board', async () => {
   const running = await startServer({
     port: 0,
-    dataFile: path.join(dir, 'auth.json'),
     webRoot: path.join(import.meta.dirname, '../web'),
   })
   try {
     const home = await fetch(running.url + '/')
     const html = await home.text()
     assert.equal(home.status, 200)
-    assert.ok(html.includes('Sign up with email'))
-    assert.ok(html.includes('Play without signing up'))
-    assert.ok(html.includes('Continue with'))
-    assert.ok(html.includes('href="/continue/google"'))
-    assert.ok(html.includes('Terms of Service'))
-    assert.ok(html.includes('Privacy Policy'))
-    assert.ok(html.includes('for="email"'))
-    assert.ok(html.includes('action="/api/auth/guest"'))
+    assert.ok(html.includes('href="/classic"'))
+    assert.ok(html.includes('href="/diagonal"'))
+    assert.ok(html.includes('href="/killer"'))
+    assert.ok(html.includes('href="/samurai"'))
+    assert.ok(html.includes('href="/arrow"'))
+    assert.ok(html.includes('href="/thermo"'))
+    assert.ok(!html.includes('Sign In'))
+    assert.ok(!html.includes('href="/settings"'))
+    assert.ok(!html.includes('Sign up with email'))
 
-    assert.ok(html.includes('>5</span>'))
-    assert.ok(html.includes('>1</span>'))
-    assert.ok(html.includes('>8</span>'))
-    assert.ok(html.includes('>9</span>'))
-    assert.ok(html.includes('aria-hidden="true"'))
+    const classic = await fetch(running.url + '/classic')
+    assert.equal(classic.status, 200)
+    assert.ok((await classic.text()).includes('id="view"'))
 
-    const bad = await fetch(running.url + '/api/auth/email', {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: 'email=nope',
-    })
-    assert.equal(bad.status, 303)
-    const errorUrl = new URLSearchParams((bad.headers.get('location') ?? '').split('?')[1] ?? '')
-    assert.equal(errorUrl.get('error'), 'Enter a valid email address.')
+    const gone = await fetch(running.url + '/api/auth/email', { method: 'POST' })
+    assert.equal(gone.status, 405)
 
-    const sneaky = await fetch(running.url + '/api/auth/email', {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: 'email=' + encodeURIComponent('"><script>'),
-    })
-    const echoed = await fetch(running.url + (sneaky.headers.get('location') ?? '/'))
-    const echoedHtml = await echoed.text()
-    assert.ok(!echoedHtml.includes('<script>'))
-    assert.ok(echoedHtml.includes('&quot;&gt;&lt;script&gt;'))
-
-    const created = await fetch(running.url + '/api/auth/email', {
+    const made = await fetch(running.url + '/api/puzzle', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'player@domain.com' }),
+      body: JSON.stringify({ variant: 'classic', size: 6, difficulty: 'easy' }),
     })
-    assert.equal(created.status, 200)
-    const cookie = created.headers.get('set-cookie') ?? ''
-    assert.ok(cookie.includes('gridora_session='))
-    const me = await fetch(running.url + '/api/auth/me', { headers: { cookie: cookie.split(';')[0] ?? '' } })
-    const meBody = (await me.json()) as { account: { email: string } }
-    assert.equal(me.status, 200)
-    assert.equal(meBody.account.email, 'player@domain.com')
-
-    const play = await fetch(running.url + '/play?welcome=new', { headers: { cookie: cookie.split(';')[0] ?? '' } })
-    const playHtml = await play.text()
-    assert.ok(playHtml.includes("You're signed in"))
-    assert.ok(playHtml.includes('player@domain.com'))
-    assert.ok(playHtml.includes('Account created.'))
-    assert.ok(playHtml.includes('Sign out'))
-
-    const guest = await fetch(running.url + '/api/auth/guest', {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: '',
-    })
-    assert.equal(guest.status, 303)
-    assert.equal(guest.headers.get('location'), '/play')
-    const guestCookie = (guest.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
-    const guestPlay = await fetch(running.url + '/play', { headers: { cookie: guestCookie } })
-    const guestHtml = await guestPlay.text()
-    assert.ok(guestHtml.includes('Playing without an account'))
-    assert.ok(guestHtml.includes('Back to sign in'))
-
-    const terms = await fetch(running.url + '/terms')
-    assert.ok((await terms.text()).includes('Terms of Service'))
-    const privacy = await fetch(running.url + '/privacy')
-    assert.ok((await privacy.text()).includes('data/auth.json'))
+    assert.equal(made.status, 200)
+    const puzzle = (await made.json()) as { variant: string; digits: number; givens: unknown[] }
+    assert.equal(puzzle.variant, 'classic')
+    assert.equal(puzzle.digits, 6)
+    assert.equal(puzzle.givens.length, 36)
   } finally {
     await running.close()
-    await rm(dir, { recursive: true, force: true })
   }
 })
