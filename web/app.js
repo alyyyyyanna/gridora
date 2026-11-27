@@ -1,3 +1,5 @@
+import { cornerOf, shapeElements } from './puzzle-shapes.js'
+import { openPrintOptions } from './print.js'
 import { emptyProgress, forgetResult, loadMemory, logMove, recordResult, saveMemory, scoreFor } from './memory.js'
 import { setSound } from './sound.js'
 
@@ -19,11 +21,14 @@ const VARIANTS = {
 }
 
 const ICONS = {
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8V3h11v5M6.5 18H2.8V8h18.4v10h-3.7"/><rect x="6.5" y="14.5" width="11" height="7" rx=".8"/><circle cx="6" cy="11" r=".8" fill="currentColor" stroke="none"/></svg>',
+  lightning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 2 5 13.4h6.1L9.5 22 19 10.3h-6z"/></svg>',
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.8h3.6l.5 2.2a6.2 6.2 0 0 1 1.7.9l2-1.1 2.5 2.5-1.1 2c.4.5.7 1.1.9 1.7l2.2.5v3.6l-2.2.5a6.2 6.2 0 0 1-.9 1.7l1.1 2-2.5 2.5-2-1.1a6.2 6.2 0 0 1-1.7.9l-.5 2.2h-3.6l-.5-2.2a6.2 6.2 0 0 1-1.7-.9l-2 1.1-2.5-2.5 1.1-2a6.2 6.2 0 0 1-.9-1.7l-2.2-.5V9.5l2.2-.5c.2-.6.5-1.2.9-1.7l-1.1-2 2.5-2.5 2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
   pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 3.8 20.2 9.8 8.6 21.2 3.2 21.6 3.6 16.2 14.2 3.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.6 5.4 18.6 11.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 16.2 8.6 21.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   erase: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.2 20.2 10 11.2 19H6.2L3.6 16.4 12.6 7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 14.2 14.2 9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21.2h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 7.2H4.4V3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 7a7.4 7.4 0 1 1-1.2 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   hint: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4v1.5M4.8 6.2l1.1 1.1M19.2 6.2l-1.1 1.1M3.4 12.2h1.6M19 12.2h1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.4 14.2a4.4 4.4 0 1 1 7.2 0c-.5.7-1.1 1.2-1.2 2.3H9.6c-.1-1.1-.7-1.6-1.2-2.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 18.2h4.8M10.2 20.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.1-5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19.6 3.6v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v6.2a4 4 0 0 1-8 0V3.6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.2H5.2a2.6 2.6 0 0 0 2.6 3.4M16 6.2h2.8a2.6 2.6 0 0 1-2.6 3.4M12 13.8v2.4M9.2 20.4h5.6M10.2 16.2h3.6v4.2h-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="6.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9.6V13l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 4.6a7.6 7.6 0 0 1 3.2 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.2 4.2v2.6h-2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   miss: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 8.8 15.2 15.2M15.2 8.8 8.8 15.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -128,8 +133,8 @@ function render() {
   if (path === '/') renderHome()
   else if (VARIANTS[path.slice(1)]) renderGame(path.slice(1))
   else if (path === '/settings') renderSettings()
-  else if (path === '/help') renderPlain('Help', 'This page is empty for now.')
-  else if (path === '/about') renderPlain('About', 'This page is empty for now.')
+  else if (path === '/help') renderHelp()
+  else if (path === '/about') renderAbout()
   else renderPlain('Page not found', 'That page is not part of Gridora.')
 }
 
@@ -152,9 +157,12 @@ function howtoHtml(variant) {
       ${control('miss', 'Mistakes', ICONS.miss)}
       ${control('gear', 'Settings', ICONS.gear)}
       ${control('pencil', 'Pencil', ICONS.pencil)}
+      ${control('lightning', 'Lightning', ICONS.lightning)}
       ${control('erase', 'Erase', ICONS.erase)}
       ${control('undo', 'Undo', ICONS.undo)}
       ${control('hint', 'Hint', ICONS.hint)}
+      ${control('print', 'Print', ICONS.print)}
+      ${control('restart', 'Restart', ICONS.restart)}
     </ul>
     <h2>What they do</h2>
     <ul>
@@ -165,9 +173,12 @@ function howtoHtml(variant) {
       <li><strong>Keypad</strong> fills the selected cell. The small number is how many of that digit are left. A digit with none left cannot be entered.</li>
       <li><strong>Settings</strong> holds sound, the timer, the mistake limit, highlights, and delete progress.</li>
       <li><strong>Pencil</strong> writes a small candidate instead of a final digit.</li>
+      <li><strong>Lightning</strong> locks a digit for repeated entry. Select the bolt or press <kbd>I</kbd>, choose a digit, then tap each cell where you want it. With Pencil on, each tap adds or removes that pencil mark. Choose another digit to switch, or turn Lightning off to return to normal entry.</li>
       <li><strong>Erase</strong> clears your digit or pencil marks. Given numbers stay.</li>
       <li><strong>Undo</strong> steps back one move, including a mistake.</li>
       <li><strong>Hint</strong> fills one cell. You get three hints.</li>
+      <li><strong>Print</strong> opens worksheet options. Choose one puzzle on portrait A4 or two half-page puzzles on landscape A4. The worksheet uses the original clues. Choose Print to select a printer or save a PDF in your browser.</li>
+      <li><strong>Restart</strong> clears this puzzle and starts it again. The timer, mistakes, and hints go back to zero. The puzzle stays the same.</li>
     </ul>
     <h2>Game play</h2>
     ${lessons}`
@@ -222,6 +233,39 @@ function renderPlain(heading, text) {
   view.innerHTML = `<section class="sheet"><h1>${heading}</h1><p>${text}</p></section>`
 }
 
+function renderAbout() {
+  game = null
+  view.innerHTML = `<section class="sheet">
+    <h1>About Gridora</h1>
+    <p>Gridora is a place to play sudoku and explore how a single rule can change the way you solve a grid.</p>
+    <p>Start with Classic, where each digit appears once in every row, column, and box. Diagonal extends that rule to both main diagonals. Killer and Arrow use sums as clues, while Thermo asks you to arrange digits in increasing order along a thermometer. In Samurai, five grids overlap, so a digit you place in a shared box helps solve two grids at once.</p>
+    <h2>How Gridora makes a puzzle</h2>
+    <p>Gridora starts with a completed grid and removes digits one at a time. After each removal, it checks whether the puzzle still has exactly one solution. If a second solution becomes possible, it puts the digit back.</p>
+    <a href="/classic">Play Classic sudoku</a>
+  </section>`
+}
+
+function renderHelp() {
+  game = null
+  view.innerHTML = `<section class="sheet">
+    <h1>Help</h1>
+    <h2>How many hints can I use?</h2>
+    <p>You have three hints per puzzle. Select <strong>Hint</strong> to fill one cell. If Gridora cannot find a move, you keep the hint.</p>
+    <h2>What counts as a mistake?</h2>
+    <p>A wrong digit turns red and adds one mistake. Pencil marks let you try possible digits without adding mistakes. Use <strong>Undo</strong> immediately after a wrong entry to reverse both the entry and the mistake.</p>
+    <h2>Why did my round end after three mistakes?</h2>
+    <p>The third mistake ends the round when <strong>Mistake limit</strong> is on. Turn it off in <a href="/settings">Settings</a> to keep playing past three mistakes.</p>
+    <h2>How is my score calculated?</h2>
+    <p>Your difficulty sets the starting score. When you solve the puzzle, Gridora deducts 120 points per mistake and 180 per hint used. If the timer is on when you finish, it also deducts 8 points per second. The lowest score is zero.</p>
+    <h2>Where can I see my best score?</h2>
+    <p>Select the trophy beside the board to see your best score and recent wins for that puzzle type, board size, and difficulty.</p>
+    <h2>How do I resume a saved game?</h2>
+    <p>Gridora saves your moves automatically in this browser. On the same device and browser profile, reopen the same puzzle type, size, and difficulty to pick up where you left off. Clearing Gridora’s site data removes those saves.</p>
+    <h2>What happens if I restart or choose a new puzzle?</h2>
+    <p><strong>Restart</strong> keeps the same puzzle and clears your entries and pencil marks. The timer and mistake count return to zero, and all three hints are available again. <strong>Mode → New puzzle</strong> replaces the saved board for the current type, size, and difficulty.</p>
+  </section>`
+}
+
 function choice(variant) {
   const info = VARIANTS[variant]
   const saved = memory.choices[variant] ?? {}
@@ -242,6 +286,7 @@ function renderGame(variant) {
     view.innerHTML = gameShell(variant, info, picked, boardHtml())
     return
   }
+  game = null
   view.innerHTML = gameShell(variant, info, picked, `<p class="note">Making a puzzle…</p>`)
   void freshGame(variant, picked.size, picked.difficulty)
 }
@@ -260,9 +305,12 @@ function gameShell(variant, info, picked, stage) {
       <div class="tools">
         <a class="tool" href="/settings" aria-label="Settings">${ICONS.gear}</a>
         <button class="tool" type="button" data-action="pencil" aria-pressed="${game?.pencil ? 'true' : 'false'}" aria-label="Pencil">${ICONS.pencil}</button>
+        <button class="tool" type="button" data-action="lightning" aria-pressed="${!!game?.lightning}" aria-label="Lightning" aria-keyshortcuts="I" title="Lightning (I)">${ICONS.lightning}</button>
         <button class="tool" type="button" data-action="erase" aria-label="Erase">${ICONS.erase}</button>
         <button class="tool" type="button" data-action="undo" aria-label="Undo">${ICONS.undo}</button>
         <button class="tool" type="button" data-action="hint" aria-label="Hint">${hintLabel()}</button>
+        <button class="tool" type="button" data-action="print" aria-label="Print puzzle" title="Print puzzle" ${game ? '' : 'disabled'}>${ICONS.print}</button>
+        <button class="tool" type="button" data-action="restart" aria-label="Restart puzzle">${ICONS.restart}</button>
       </div>
     </div>
   </section>`
@@ -338,7 +386,8 @@ function boardHtml() {
       cells.push(`<button class="${classes.join(' ')}" type="button" data-cell="${index}" aria-label="${cellName(row, col, value, given)}">${sum}${body}</button>`)
     }
   }
-  const overlay = shapesHtml(puzzle)
+  const shapes = shapeElements(puzzle, 'arrow-head')
+  const overlay = shapes ? `<svg class="overlay" viewBox="0 0 ${puzzle.cols} ${puzzle.rows}">${shapes}</svg>` : ''
   const end = endHtml()
   const pad = stock.map((item) => {
     const hidden = !memory.settings.showRemaining
@@ -361,61 +410,9 @@ function marksHtml(marks) {
 }
 
 function cageSum(index) {
-  const cage = game.puzzle.cages.find((item) => item.cells.includes(index) && cornerOf(item) === index)
+  const cage = game.puzzle.cages.find((item) => item.cells.includes(index) && cornerOf(game.puzzle, item) === index)
   if (!cage) return ''
   return `<span class="cage-sum">${cage.sum}</span>`
-}
-
-function cageLines(puzzle) {
-  if (!puzzle.cages?.length) return ''
-  const lines = []
-  for (const cage of puzzle.cages) {
-    const members = new Set(cage.cells)
-    for (const index of cage.cells) {
-      const { row, col } = puzzle.cells[index]
-      const inside = (nextRow, nextCol) => {
-        const next = puzzle.indexAt[nextRow]?.[nextCol]
-        return next != null && members.has(next)
-      }
-      if (!inside(row - 1, col)) lines.push(`<line x1="${col}" y1="${row}" x2="${col + 1}" y2="${row}"/>`)
-      if (!inside(row + 1, col)) lines.push(`<line x1="${col}" y1="${row + 1}" x2="${col + 1}" y2="${row + 1}"/>`)
-      if (!inside(row, col - 1)) lines.push(`<line x1="${col}" y1="${row}" x2="${col}" y2="${row + 1}"/>`)
-      if (!inside(row, col + 1)) lines.push(`<line x1="${col + 1}" y1="${row}" x2="${col + 1}" y2="${row + 1}"/>`)
-    }
-  }
-  return lines.join('')
-}
-
-function cornerOf(cage) {
-  return cage.cells.slice().sort((left, right) => {
-    const a = game.puzzle.cells[left]
-    const b = game.puzzle.cells[right]
-    return a.row - b.row || a.col - b.col
-  })[0]
-}
-
-function shapesHtml(puzzle) {
-  const diagonal = puzzle.variant === 'diagonal'
-    ? `<g class="diag-lines"><line x1="0.15" y1="0.15" x2="${puzzle.cols - 0.15}" y2="${puzzle.rows - 0.15}"/><line x1="${puzzle.cols - 0.15}" y1="0.15" x2="0.15" y2="${puzzle.rows - 0.15}"/></g>`
-    : ''
-  const cages = cageLines(puzzle)
-  const arrows = (puzzle.arrows ?? []).map((arrow) => {
-    const points = [arrow.bulb, ...arrow.shaft].map(centerOf).join(' ')
-    const bulb = centerOf(arrow.bulb).split(' ')
-    return `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="0.07" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-head)"/><circle cx="${bulb[0]}" cy="${bulb[1]}" r="0.32" fill="var(--paper)" stroke="currentColor" stroke-width="0.06"/>`
-  }).join('')
-  const thermos = (puzzle.thermos ?? []).map((thermo) => {
-    const points = thermo.cells.map(centerOf).join(' ')
-    const bulb = centerOf(thermo.cells[0]).split(' ')
-    return `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="0.28" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${bulb[0]}" cy="${bulb[1]}" r="0.36" fill="currentColor"/>`
-  }).join('')
-  if (!diagonal && !cages && !arrows && !thermos) return ''
-  return `<svg class="overlay" viewBox="0 0 ${puzzle.cols} ${puzzle.rows}"><defs><marker id="arrow-head" markerUnits="userSpaceOnUse" markerWidth="0.42" markerHeight="0.42" refX="0.32" refY="0.21" orient="auto"><path d="M0 0 L0.42 0.21 L0 0.42 Z" fill="currentColor"/></marker></defs>${diagonal}<g class="cage-lines">${cages}</g><g class="arrow-lines">${arrows}</g><g class="thermo-lines">${thermos}</g></svg>`
-}
-
-function centerOf(index) {
-  const cell = game.puzzle.cells[index]
-  return `${cell.col + 0.5} ${cell.row + 0.5}`
 }
 
 function missingSide(puzzle, row, col, dRow, dCol) {
@@ -525,7 +522,11 @@ function onClick(event) {
 }
 
 function onKey(event) {
-  if (!game || event.target.closest('input, select, textarea')) return
+  if (!game || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || event.target.closest('input, select, textarea, [contenteditable="true"]')) return
+  if (event.key.toLowerCase() === 'i') {
+    if (!event.repeat) act('lightning')
+    return
+  }
   if (event.key === 'Backspace' || event.key === 'Delete') {
     event.preventDefault()
     erase()
@@ -564,14 +565,17 @@ function act(name) {
     commit()
     render()
   } else if (name === 'lightning') {
-    if (!game) return
+    if (game?.status !== 'playing') return
     game.lightning = !game.lightning
     if (!game.lightning) game.locked = null
     commit()
-    render()
+    paintStage()
+  } else if (name === 'print') {
+    if (game) openPrintOptions(game.puzzle, VARIANTS[game.puzzle.variant].name, MODES)
   } else if (name === 'erase') erase()
   else if (name === 'undo') undo()
   else if (name === 'hint') void hint()
+  else if (name === 'restart') restart()
   else if (name === 'new') void freshFromPage()
   else if (name === 'trophy') { asking = true; render() }
   else if (name === 'close-trophy') { asking = false; render() }
@@ -662,11 +666,11 @@ async function freshGame(variant, size, difficulty) {
   }
 }
 
-function select(index) {
+function select(index, enterLocked = true) {
   if (!game || game.status !== 'playing') return
   game.selected = index
   logMove(memory, game, 'select', index, null)
-  if (game.lightning && game.locked != null) {
+  if (enterLocked && game.lightning && game.locked != null) {
     place(game.locked)
     return
   }
@@ -677,10 +681,11 @@ function select(index) {
 function chooseDigit(digit) {
   if (!game || game.status !== 'playing') return
   if (game.lightning) {
+    if (digit > game.puzzle.digits) return
+    if (memory.settings.showRemaining && stockOf()[digit - 1].remaining <= 0) return
     game.locked = digit
     commit()
-    if (game.selected != null) place(digit)
-    else paintStage()
+    paintStage()
     return
   }
   place(digit)
@@ -744,6 +749,29 @@ function undo() {
   paintStage()
 }
 
+function restart() {
+  if (!game || busy) return
+  game.values = game.puzzle.givens.slice()
+  game.pencils = game.puzzle.cells.map(() => [])
+  game.selected = null
+  game.mistakes = 0
+  game.hintsUsed = 0
+  game.past = []
+  game.future = []
+  game.pencil = false
+  game.lightning = false
+  game.locked = null
+  game.status = 'playing'
+  game.elapsedMs = 0
+  game.anchor = Date.now()
+  game.recorded = false
+  game.resultId = null
+  game.note = ''
+  logMove(memory, game, 'restart', null, null)
+  commit()
+  render()
+}
+
 async function hint() {
   if (!game || game.status !== 'playing' || game.hintsUsed >= 3 || busy) return
   busy = true
@@ -782,7 +810,7 @@ function move(direction) {
   if (!game) return
   if (game.selected == null) {
     const first = game.puzzle.indexAt.flat().find((index) => index != null)
-    if (first != null) select(first)
+    if (first != null) select(first, false)
     return
   }
   const cell = game.puzzle.cells[game.selected]
@@ -792,7 +820,7 @@ function move(direction) {
   while (row >= 0 && col >= 0 && row < game.puzzle.rows && col < game.puzzle.cols) {
     const next = game.puzzle.indexAt[row][col]
     if (next != null) {
-      select(next)
+      select(next, false)
       return
     }
     row += step[0]
@@ -875,6 +903,8 @@ function paintStage() {
   const shell = stage.closest('.play')
   stage.innerHTML = boardHtml()
   const pencil = shell?.querySelector('[data-action="pencil"]')
+  const lightning = shell?.querySelector('[data-action="lightning"]')
+  if (lightning) lightning.setAttribute('aria-pressed', String(!!game.lightning))
   if (pencil) pencil.setAttribute('aria-pressed', game.pencil ? 'true' : 'false')
   const hint = shell?.querySelector('[data-action="hint"]')
   if (hint) hint.innerHTML = hintLabel()

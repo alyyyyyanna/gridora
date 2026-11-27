@@ -470,6 +470,20 @@ body {
   box-shadow: inset 0 -2px 0 var(--ink);
 }
 
+.digit[aria-pressed="true"] {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.tools {
+  gap: clamp(3px, calc((100dvh - 380px) / 7), 18px);
+  max-height: 100%;
+  overflow-y: auto;
+  justify-content: safe center;
+}
+
+.tools > .tool { flex-shrink: 0; }
+
 .stage {
   position: relative;
   container-type: size;
@@ -862,4 +876,50 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .open-brand,
   html.opening .grid { animation: none; }
+}
+
+.print-options { max-width: 27rem; }
+.print-options label:not([hidden]) { display: grid; gap: 5px; margin: 12px 0; }
+.print-options select {
+  padding: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.print-options .row { margin-top: 18px; }
+.print-options [role="status"]:empty, #worksheet { display: none; }
+
+@page worksheet-full { size: A4 portrait; margin: 0; }
+@page worksheet-half { size: A4 landscape; margin: 0; }
+
+@media print {
+  html:has(#worksheet), body:has(> #worksheet) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+  body:has(> #worksheet) > :not(#worksheet) { display: none !important; }
+  #worksheet {
+    display: block;
+    color: #555;
+    --ink: #222;
+    --paper: white;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  #worksheet.portrait { page: worksheet-full; }
+  #worksheet.landscape { page: worksheet-half; }
+  #worksheet > svg { display: block; width: 100%; }
+  /* Leave room for rounding physical dimensions to printer pixels. */
+  #worksheet.portrait > svg { height: 296mm; }
+  #worksheet.landscape > svg { height: 209mm; }
+  #worksheet .cage-lines { stroke: #555; stroke-width: .028; }
+  #worksheet .diag-lines { stroke: #888; }
+  #worksheet .thermo-lines { color: #bbb; }
 }
