@@ -13,6 +13,7 @@ const PAGES = new Set([
   '/thermo',
   '/settings',
   '/help',
+  '/how-to-play',
   '/about',
 ])
 

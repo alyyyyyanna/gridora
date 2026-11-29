@@ -147,6 +147,7 @@ function render() {
   else if (VARIANTS[path.slice(1)]) renderGame(path.slice(1))
   else if (path === '/settings') renderSettings()
   else if (path === '/help') renderHelp()
+  else if (path === '/how-to-play') renderHowTo()
   else if (path === '/about') renderAbout()
   else renderPlain('Page not found', 'That page is not part of Gridora.')
 }
@@ -154,15 +155,28 @@ function render() {
 function titleFor(path) {
   if (path === '/settings') return 'Settings'
   if (path === '/help') return 'Help'
+  if (path === '/how-to-play') return 'How to play'
   if (path === '/about') return 'About'
   return VARIANTS[path.slice(1)]?.name ?? 'Gridora'
 }
 
+function renderHowTo() {
+  game = null
+  view.innerHTML = `<section class="sheet">
+    <h1>How to play</h1>
+    ${howtoBody(null)}
+  </section>`
+}
+
 function howtoHtml(variant) {
   const title = variant ? `How to play ${VARIANTS[variant].name}` : 'How to play'
-  const lessons = variant ? lesson(variant) : Object.keys(VARIANTS).map(lesson).join('')
   return `<div class="howto-head"><h1>${title}</h1><button class="text-btn" type="button" data-close-howto>Close</button></div>
-    <h2>The buttons</h2>
+    ${howtoBody(variant)}`
+}
+
+function howtoBody(variant) {
+  const lessons = variant ? lesson(variant) : Object.keys(VARIANTS).map(lesson).join('')
+  return `<h2>The buttons</h2>
     <ul class="control-list">
       ${control('mode', 'Mode', 'The word mode.')}
       ${control('trophy', 'Score', ICONS.trophy)}

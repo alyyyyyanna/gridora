@@ -287,7 +287,13 @@ html.opening .grid-br { right: 20px; bottom: 20px; animation-delay: 80ms; }
   font-size: 1.6rem;
 }
 
+.sheet h2 {
+  margin: 22px 0 8px;
+  font-size: 1.05rem;
+}
+
 .sheet p,
+.sheet li,
 .rule {
   color: var(--quiet);
 }
