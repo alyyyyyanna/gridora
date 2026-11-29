@@ -104,6 +104,11 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse, w
     }
   }
 
+  if (pathname === '/') {
+    await sendFile(res, webRoot, 'landing.html', method)
+    return
+  }
+
   if (PAGES.has(pathname)) {
     await sendFile(res, webRoot, 'index.html', method)
     return

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Discover different Sudoku variants, customize your playing experience, and enjoy a clean, ad-free Sudoku platform built for curious minds.">
+  <title>Gridora — A World of Sudoku, at Your Own Pace</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <a class="logo" href="/">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v19.6M2.2 12h19.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span>gridora</span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v19.6M2.2 12h19.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </a>
+    <nav class="links" aria-label="Page">
+      <a href="#variants">Explore puzzles</a>
+      <a href="/help">How to play</a>
+      <a href="/about">About</a>
+      <a href="https://github.com/alyyyyyanna" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <details class="more">
+      <summary>Menu</summary>
+      <nav aria-label="Page">
+        <a href="#variants">Explore puzzles</a>
+        <a href="/help">How to play</a>
+        <a href="/about">About</a>
+        <a href="https://github.com/alyyyyyanna" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </details>
+    <a class="icon-link" href="https://github.com/alyyyyyanna" target="_blank" rel="noopener noreferrer" aria-label="Visit the developer's GitHub profile">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <a class="btn" href="/classic">Discover Gridora</a>
+  </header>
+
+  <main id="content">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A little space for curious minds</p>
+        <h1>A world of Sudoku, at your own pace.</h1>
+        <p class="lede">Discover different Sudoku variants, challenge your mind, and enjoy the simple satisfaction of solving a puzzle. Whether you're filling in your first grid or exploring something new, there's a place for you here.</p>
+        <div class="hero-actions">
+          <a class="btn" href="/classic">Discover Gridora</a>
+          <p>No ads. No distractions. Just Sudoku.</p>
+        </div>
+      </div>
+      <figure class="preview-card">
+        <figcaption class="preview-top">
+          <span>Classic Sudoku</span>
+          <span id="hero-count">78 / 81</span>
+        </figcaption>
+        <div id="hero-board" class="board" role="img" aria-label="A classic Sudoku board filling its last three cells"></div>
+        <p id="hero-status" class="preview-status">A few more to go...</p>
+      </figure>
+    </section>
+
+    <section class="block" id="variants">
+      <div class="block-intro">
+        <h2>Beyond the classic grid.</h2>
+        <p>Sudoku comes in more forms than the familiar 9×9 puzzle. Explore different grids, discover new rules, and find new ways to challenge your mind.</p>
+        <p>Start with something familiar or try a variant you've never played before. There's always another grid to discover.</p>
+      </div>
+      <div class="variant-grid">
+        <a class="variant" href="/classic">
+          <div class="mini" data-preview="classic"></div>
+          <h3>Classic</h3>
+          <p>Each row, column, and box uses every digit once. Play 6×6 or 9×9.</p>
+        </a>
+        <a class="variant" href="/diagonal">
+          <div class="mini" data-preview="diagonal"></div>
+          <h3>Diagonal</h3>
+          <p>Classic 9×9, and both main diagonals also use each digit once.</p>
+        </a>
+        <a class="variant" href="/killer">
+          <div class="mini" data-preview="killer"></div>
+          <h3>Killer</h3>
+          <p>Digits in a cage do not repeat and add up to the cage total. 6×6 or 9×9.</p>
+        </a>
+        <a class="variant" href="/samurai">
+          <div class="mini" data-preview="samurai"></div>
+          <h3>Samurai</h3>
+          <p>Five 9×9 grids. Each corner grid shares one box with the center.</p>
+          <p class="note">Desktop only. The overlapping grids are hard to use on a phone.</p>
+        </a>
+        <a class="variant" href="/arrow">
+          <div class="mini" data-preview="arrow"></div>
+          <h3>Arrow</h3>
+          <p>The digit in the circle is the sum of the digits along the arrow.</p>
+        </a>
+        <a class="variant" href="/thermo">
+          <div class="mini" data-preview="thermo"></div>
+          <h3>Thermo</h3>
+          <p>Digits strictly increase from the round bulb to the tip.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="block demo-section">
+      <div class="block-intro">
+        <h2>A little logic goes a long way.</h2>
+        <p>New to Sudoku? It's simpler than it looks.</p>
+        <p>Fill the grid with numbers from 1 to 9 so that no number repeats within a row, column, or 3×3 box.</p>
+        <p>Try completing the missing numbers in this classic Sudoku puzzle.</p>
+        <p>No rush. Take your time.</p>
+      </div>
+      <div class="demo">
+        <div id="demo-board" class="board" role="grid" aria-label="Practice classic Sudoku"></div>
+        <p id="demo-status" class="demo-status" aria-live="polite"></p>
+        <div class="pad" id="demo-pad" aria-label="Numbers"></div>
+        <div class="demo-actions">
+          <button type="button" id="demo-erase">Erase</button>
+          <button type="button" id="demo-hint">Hint</button>
+          <button type="button" id="demo-reset">Reset</button>
+        </div>
+        <p id="demo-done" class="done" hidden>Nicely done! You've completed the grid.</p>
+        <a class="btn" id="demo-more" href="/classic" hidden>Discover more puzzles</a>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Made for the way you play.</h2>
+      <div class="features">
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="17" y="17" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 8h7M20.5 4.5v7M8 20.5h7M11.5 17v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>More to discover</h3>
+          <p>Explore Sudoku beyond the classic grid. Discover different variants and challenge yourself with something new.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 12h22" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>Room to focus</h3>
+          <p>A clean, ad-free environment that keeps your attention where it belongs — on the puzzle.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10h14M22 10h4M6 16h6M14 16h12M6 22h10M18 22h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="22" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>Your game, your way</h3>
+          <p>Adjust the timer, mistake limit, highlights, and remaining counts. Use hints only if you want them.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12V6h16v6" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="12" width="22" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 24h10v3H11z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>Beyond the screen</h3>
+          <p>Print the clues on a full A4 sheet, or two half-page puzzles on one landscape A4 sheet. No timer and no mistake marks on the paper. Just you and the grid.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Three steps to your next puzzle.</h2>
+      <ol class="steps">
+        <li>
+          <span>01</span>
+          <h3>Choose your puzzle.</h3>
+          <p>Pick a Sudoku variant and a difficulty. Start with Classic, or open a variant you have not tried.</p>
+        </li>
+        <li>
+          <span>02</span>
+          <h3>Make it yours.</h3>
+          <p>In Settings, choose whether the timer, mistake limit, highlights, and remaining counts are on.</p>
+        </li>
+        <li>
+          <span>03</span>
+          <h3>Enjoy the game.</h3>
+          <p>Take your time, find your rhythm, and enjoy the process of completing your grid.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="block faq">
+      <h2>A few things you might wonder.</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Do I need to know Sudoku before playing?</summary>
+          <p>No. You can start with classic Sudoku and learn the basic rules before exploring other variants. Highlights and the mistake limit can be turned on or off in Settings.</p>
+        </details>
+        <details>
+          <summary>Does Gridora have ads?</summary>
+          <p>No. Gridora is designed to provide a clean, distraction-free Sudoku experience.</p>
+        </details>
+        <details>
+          <summary>Can I play on my phone?</summary>
+          <p>Yes. Classic, Diagonal, Killer, Arrow, and Thermo work on a phone. Samurai is desktop only, because the five overlapping grids are hard to use on a small screen.</p>
+        </details>
+        <details>
+          <summary>Can I play without hints or mistake indicators?</summary>
+          <p>Hints are a button you can ignore. The mistake limit can be turned off in Settings, so a wrong digit is marked but does not end the round. Highlights and remaining counts can be turned off too.</p>
+        </details>
+        <details>
+          <summary>Can I print my puzzles?</summary>
+          <p>Yes. Print opens a worksheet of the original clues: one puzzle on portrait A4, or two half-page puzzles on landscape A4.</p>
+        </details>
+        <p class="more-help"><a href="/help">More questions? Visit the Help page.</a></p>
+      </div>
+    </section>
+
+    <section class="block note">
+      <div>
+        <h2>From one Sudoku player to another.</h2>
+        <p>Gridora started as a personal project born out of my enjoyment of Sudoku and curiosity about its different variants. I wanted to explore beyond the classic grid, but finding a platform that offered different puzzles without compromising accessibility or the playing experience was not always easy.</p>
+        <p>So, I decided to create one for myself.</p>
+        <p>What began as a way to practice different Sudoku variants gradually became an opportunity to explore web development, design, and the importance of understanding how people interact with a product. Every feature, from customizable gameplay settings to printable puzzles, reflects something I wanted in my own Sudoku experience.</p>
+        <p>Gridora is an independent, student-developed passion project. While it was initially made for personal use, I hope it can also become a comfortable space for others who enjoy Sudoku or are curious enough to try something new.</p>
+        <p class="pull">Sudoku should challenge your mind, not your ability to navigate a website.</p>
+        <p>Take your time, explore something different, and enjoy the process of solving.</p>
+      </div>
+      <svg class="orbit" viewBox="0 0 220 180" aria-hidden="true">
+        <circle cx="118" cy="90" r="46" fill="none" stroke="#222" stroke-width="1.4"/>
+        <path d="M118 44v92M72 90h92M85 57l66 66M151 57 85 123" fill="none" stroke="#222" stroke-width="1"/>
+        <ellipse cx="118" cy="90" rx="78" ry="28" fill="none" stroke="#222" stroke-width="1.2" transform="rotate(-18 118 90)"/>
+        <path d="M40 36h8M44 32v8M176 40h8M180 36v8M168 142h8M172 138v8" fill="none" stroke="#222" stroke-width="1.2"/>
+      </svg>
+    </section>
+
+    <section class="close">
+      <h2>Your next grid awaits.</h2>
+      <p>Something familiar, something different, or simply a little time for yourself.</p>
+      <p>Take your time. Find your rhythm. Enjoy the puzzle.</p>
+      <a class="btn" href="/classic">Discover Gridora</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-brand">
+      <a class="logo" href="/">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v19.6M2.2 12h19.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>gridora</span>
+      </a>
+      <p>A little space for curious minds.</p>
+      <p>An independent, student-developed passion project built out of a love for Sudoku, discovery, and thoughtful design.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h2>Explore</h2>
+        <a href="/classic">Discover Gridora</a>
+        <a href="/help">How to play</a>
+        <a href="/about">About</a>
+        <a href="/help">Help</a>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <a href="https://github.com/alyyyyyanna" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <p class="signoff">Made for the joy of solving.</p>
+  </footer>
+  <script type="module" src="/landing.js"></script>
+</body>
+</html>
