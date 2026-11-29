@@ -88,7 +88,7 @@ document.querySelector('.nav').addEventListener('click', (event) => {
 document.querySelector('.nav').addEventListener('toggle', (event) => {
   const opened = event.target
   if (!opened.open) return
-  for (const menu of document.querySelectorAll('.size-nav')) {
+  for (const menu of document.querySelectorAll('.nav details')) {
     if (menu !== opened) menu.open = false
   }
 }, true)
@@ -120,6 +120,19 @@ function applyChrome() {
     const href = summary.parentElement.querySelector('[data-board-size]')?.getAttribute('href')
     if (href === path) summary.setAttribute('aria-current', 'page')
     else summary.removeAttribute('aria-current')
+  }
+  const typeName = document.querySelector('.type-nav-name')
+  const typeSize = document.querySelector('.type-nav-size')
+  const info = VARIANTS[path.slice(1)]
+  if (typeName && typeSize) {
+    if (info) {
+      const picked = choice(path.slice(1))
+      typeName.textContent = info.name
+      typeSize.textContent = info.sizes.length > 1 ? `${picked.size}×${picked.size}` : ''
+    } else {
+      typeName.textContent = 'Puzzles'
+      typeSize.textContent = ''
+    }
   }
   for (const link of document.querySelectorAll('[data-board-size]')) {
     const variant = link.getAttribute('href').slice(1)
