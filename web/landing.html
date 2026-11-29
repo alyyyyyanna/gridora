@@ -11,8 +11,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/landing.css">
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        if (sessionStorage.getItem('gridora-opened') === '1') return
+        sessionStorage.setItem('gridora-opened', '1')
+        document.documentElement.classList.add('opening')
+      } catch (error) {}
+    })()
+  </script>
 </head>
 <body>
+  <div id="opening" class="opening-screen">
+    <img class="grid grid-tl" src="/grid-tl.svg" alt="">
+    <p class="open-brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v19.6M2.2 12h19.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span>gridora</span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v19.6M2.2 12h19.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </p>
+    <img class="grid grid-br" src="/grid-br.svg" alt="">
+  </div>
   <a class="skip" href="#content">Skip to content</a>
   <header class="bar">
     <a class="logo" href="/">
@@ -248,5 +267,25 @@
     <p class="signoff">Made for the joy of solving.</p>
   </footer>
   <script type="module" src="/landing.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement
+      if (!root.classList.contains('opening')) return
+      var played = false
+      function reveal() {
+        if (played) return
+        played = true
+        var apply = function () { root.classList.remove('opening') }
+        if (document.startViewTransition) document.startViewTransition(apply)
+        else apply()
+      }
+      window.setTimeout(reveal, 2800)
+      window.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' && event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        reveal()
+      })
+    })()
+  </script>
 </body>
 </html>
