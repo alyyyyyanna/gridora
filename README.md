@@ -1,32 +1,44 @@
 # Gridora
 
-Gridora is a browser-based Sudoku game with six variants. Play a generated puzzle, leave it and resume later, or print its original clues as an A4 worksheet. The TypeScript generator checks that each puzzle has exactly one solution.
+Gridora is a browser Sudoku game with six variants. Each puzzle is generated so it has exactly one solution. You can leave a game and resume it later, and you can print the original clues as an A4 worksheet.
 
 [Play Gridora](https://gridora-sudoku.vercel.app)
 
+The home page is a short introduction. Choosing a variant opens the board.
+
 ## Puzzle variants
 
-| Variant | Board | Rule |
+| Variant | Board | Extra rule |
 | --- | --- | --- |
-| Classic | 6×6 or 9×9 | Use each digit once in every row, column, and box. |
-| Diagonal | 9×9 | Both main diagonals must also contain each digit once. |
-| Killer | 6×6 or 9×9 | Digits in each outlined cage add up to its total. Each digit can appear only once per cage. |
-| Samurai | Five overlapping 9×9 grids | A digit in a shared box must satisfy both grids. |
-| Arrow | 9×9 | The circled digit equals the sum of the digits along its arrow. |
+| Classic | 6×6 or 9×9 | Each digit once in every row, column, and box. A 6×6 box is 2 rows by 3 columns. A 9×9 box is 3×3. |
+| Diagonal | 9×9 | Both main diagonals also contain each digit once. |
+| Killer | 6×6 or 9×9 | Digits in a cage are all different and add up to the printed total. Cage totals stay on the board at every difficulty. |
+| Samurai | Five overlapping 9×9 grids | Each corner grid shares its inner 3×3 box with the center. A shared cell is one digit and must satisfy both grids. |
+| Arrow | 9×9 | The circled digit equals the sum of the digits along its arrow. The circle is not part of that sum. |
 | Thermo | 9×9 | Digits strictly increase from the bulb to the tip of each thermometer. |
 
 ## Playing
 
-Choose a variant from the navigation and a difficulty from the **mode** menu. Select an empty cell, then type a digit or use the on-screen keypad.
+Pick a variant from the navigation, then a difficulty from **mode**. The levels are Easy, Medium, Hard, Expert, and Evil. Select an empty cell and type a digit, or use the on-screen keypad. The small number on a key is how many of that digit are still missing. Arrow keys move the selection. On Samurai they skip the empty gaps between grids.
 
-- **Pencil** toggles candidate marks. **Lightning** (the bolt icon or the `I` key) lets you choose a digit once and tap several cells to enter it. The two tools work together.
-- **Hint** fills one cell when the solver finds a move. Each puzzle allows three hints. **Undo** reverses the last move.
-- **Saved games** stay in the current browser profile. Reopen the same variant, size, and difficulty to resume. The trophy shows your best score and recent wins for that combination.
-- **Print** opens the browser’s printer options after you choose a layout. Full A4 prints the current puzzle in portrait. Half A4 pairs it with a fresh puzzle of the same variant and size on one landscape sheet. You can choose the second puzzle’s difficulty.
+- **Pencil** writes candidate marks. Marks do not count as mistakes.
+- **Lightning** (the bolt, or `I`) locks one digit so you can tap several cells. With Pencil on, each tap adds or removes that mark.
+- **Erase** clears your digit or marks. Given clues stay.
+- **Undo** steps back one move, including a mistake.
+- **Hint** fills one cell when the solver finds a forcing move. Each puzzle allows three hints. If no move is found, the hint is kept.
+- **Restart** clears your entries on the same puzzle. **New puzzle** replaces the saved board for that variant, size, and difficulty.
+- A wrong digit turns red and counts as a mistake. The round ends at three mistakes unless **Mistake limit** is off in Settings.
+- The timer counts up and has no limit. Settings can hide it, turn sound on or off, and toggle house and matching-digit highlights.
+
+Progress stays in this browser under `localStorage`. Reopen the same variant, size, and difficulty to resume. The trophy shows the best score and recent finishes for that combination.
+
+A finished puzzle starts from a base that depends on difficulty (1,000 Easy through 8,000 Evil). The result subtracts 120 points per mistake, 180 per hint, and 8 points per second while the timer is visible. The score cannot go below zero.
+
+**Print** asks for a layout, then opens the browser print dialog. Full A4 prints the current puzzle in portrait. Half A4 pairs it with a second puzzle of the same variant and size on one landscape sheet. The second puzzle can use a different difficulty. Worksheets show the original clues, not your entries.
 
 ## Run locally
 
-Use Node.js 24 or newer to run the TypeScript source directly. The project uses Node’s built-in modules and has no package dependencies to install.
+Node.js 22 or newer runs the TypeScript directly. There is no compile step and nothing to install.
 
 ```sh
 git clone https://github.com/alyyyyyanna/gridora.git
@@ -34,18 +46,45 @@ cd gridora
 npm start
 ```
 
-Open [Gridora on localhost](http://localhost:4173). To use a different port, set the `PORT` environment variable before starting the server.
+Open http://127.0.0.1:4173. Set `PORT` before starting if you want another port.
 
 | Command | Purpose |
 | --- | --- |
 | `npm start` | Start the local server. |
-| `npm run dev` | Restart the server automatically when its source changes. |
-| `npm test` | Run the automated tests, including variant rules, puzzle uniqueness, and saved sessions. |
+| `npm run dev` | Restart the server when server source changes. |
+| `npm test` | Run the tests: variant rules, unique solutions, and play sessions. |
 
 On Windows PowerShell, use `npm.cmd start`, `npm.cmd run dev`, or `npm.cmd test` if script execution is restricted.
 
-## How puzzles are generated
+The same request handler serves the local site and the [Vercel function](api/index.ts).
 
-Gridora builds a completed grid that satisfies the selected variant, then tries removing digits one at a time. After each removal, the solver counts possible completions. The generator keeps the change only when exactly one solution remains. Each difficulty has a target range for the number of starting digits.
+## How a puzzle is made
 
-The generator and solver live in [src/engine](src/engine) and [src/generate.ts](src/generate.ts). The [variant implementations](src/puzzles) define the additional constraints. The [web interface](web) handles input, browser saves, and printing. Both the local server and the [Vercel entry point](api/index.ts) use the same [request handler](src/server/app.ts).
+Difficulty is the number of given digits. Fewer givens is harder. Cage totals, arrows, and thermometers stay visible at every level. The ranges live in [src/engine/difficulty.ts](src/engine/difficulty.ts).
+
+| Puzzle | Easy | Medium | Hard | Expert | Evil |
+| --- | --- | --- | --- | --- | --- |
+| Classic 6×6 | 20–24 | 16–19 | 13–15 | 11–12 | 9–10 |
+| Classic 9×9 | 42–50 | 34–41 | 29–33 | 25–28 | 22–24 |
+| Diagonal 9×9 | 36–46 | 30–35 | 25–29 | 21–24 | 17–20 |
+| Killer 6×6 | 8–12 | 5–7 | 3–4 | 1–2 | 0 |
+| Killer 9×9 | 12–18 | 7–11 | 4–6 | 1–3 | 0 |
+| Arrow 9×9 | 34–44 | 28–33 | 23–27 | 18–22 | 14–17 |
+| Thermo 9×9 | 34–44 | 28–33 | 23–27 | 18–22 | 14–17 |
+| Samurai | 210–250 | 175–209 | 145–174 | 120–144 | 100–119 |
+
+The generator fills a complete legal grid, then removes digits one at a time. A removal stays only when the solver still sees exactly one completion. The same seed rebuilds the same puzzle. [src/generate.ts](src/generate.ts) chooses the variant and retries. [src/puzzles](src/puzzles) holds each extra constraint. [src/engine](src/engine) holds the solver, the carving step, hints, and the play session.
+
+## Layout
+
+```text
+src/index.ts        public engine entry
+src/generate.ts     variant choice and retries
+src/catalog.ts      names, sizes, and rule text
+src/puzzles/        Classic, Diagonal, Killer, Samurai, Arrow, Thermo
+src/engine/         solver, fill, carve, session, hints, save
+src/server/         local server and shared request handler
+api/index.ts        Vercel entry, same handler
+web/                landing page, board, print, and browser saves
+tests/              rules, generation, and sessions
+```
