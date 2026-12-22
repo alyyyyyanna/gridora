@@ -2,6 +2,7 @@ import { cornerOf, shapeElements } from './puzzle-shapes.js'
 import { openPrintOptions } from './print.js'
 import { emptyProgress, forgetResult, loadMemory, logMove, recordResult, saveMemory, scoreFor } from './memory.js'
 import { setSound } from './sound.js'
+import { renderSolver } from './solver-ui.js'
 
 const MODES = [
   ['easy', 'Easy'],
@@ -65,7 +66,11 @@ document.querySelector('.top-actions').addEventListener('click', (event) => {
 const howtoDialog = document.querySelector('#howto')
 document.querySelector('.howto-open').addEventListener('click', () => {
   const name = pageName().slice(1)
-  howtoDialog.innerHTML = howtoHtml(VARIANTS[name] ? name : null)
+  howtoDialog.innerHTML = name === 'solver'
+    ? `<div class="howto-head"><h1>Using the solver</h1><button class="text-btn" type="button" data-close-howto>Close</button></div>
+      <p>Choose the puzzle type and size, then enter the given digits or paste a grid. For Killer, Arrow, and Thermo, enter the variant clues using the format shown on the page.</p>
+      <p>Select Solve puzzle to see a completed grid. The solver will tell you if there are multiple solutions or if the clues conflict.</p>`
+    : howtoHtml(VARIANTS[name] ? name : null)
   howtoDialog.showModal()
 })
 howtoDialog.addEventListener('click', (event) => {
@@ -144,6 +149,7 @@ function render() {
   const path = pageName()
   document.title = path === '/' ? 'Gridora' : `${titleFor(path)} · Gridora`
   if (path === '/') renderHome()
+  else if (path === '/solver') renderSolver(view)
   else if (VARIANTS[path.slice(1)]) renderGame(path.slice(1))
   else if (path === '/settings') renderSettings()
   else if (path === '/help') renderHelp()
@@ -153,6 +159,7 @@ function render() {
 }
 
 function titleFor(path) {
+  if (path === '/solver') return 'Sudoku Solver'
   if (path === '/settings') return 'Settings'
   if (path === '/help') return 'Help'
   if (path === '/how-to-play') return 'How to play'

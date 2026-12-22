@@ -2,6 +2,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import { hintFromRequest, puzzleFromRequest, readJson, sendJson } from './api.ts'
+import { solveUserPuzzle } from '../engine/user-solver.ts'
 
 const PAGES = new Set([
   '/',
@@ -9,6 +10,7 @@ const PAGES = new Set([
   '/diagonal',
   '/killer',
   '/samurai',
+  '/solver',
   '/arrow',
   '/thermo',
   '/settings',
@@ -80,6 +82,15 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse, w
   if (method === 'POST' && pathname === '/api/hint') {
     try {
       sendJson(res, 200, { hint: hintFromRequest(await readJson(req)) })
+    } catch (error) {
+      sendJson(res, 400, { error: messageOf(error) })
+    }
+    return
+  }
+
+  if (method === 'POST' && pathname === '/api/solve') {
+    try {
+      sendJson(res, 200, solveUserPuzzle(await readJson(req)))
     } catch (error) {
       sendJson(res, 400, { error: messageOf(error) })
     }

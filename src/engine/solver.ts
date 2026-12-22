@@ -35,6 +35,22 @@ export interface CountResult {
   exhausted: boolean
 }
 
+/** Find a completion and check whether a second one exists within the search budget. */
+export function solveInput(
+  prep: Prepared,
+  assignment: readonly (number | null)[],
+  maxNodes = 12_000,
+): { solution: number[] | null; status: 'unique' | 'multiple' | 'none' | 'unknown' } {
+  const budget: Budget = {
+    nodes: 0, maxNodes, exhausted: false, solutionLimit: 2, found: 0, solved: null,
+  }
+  search(initialState(prep, assignment), prep, budget, null)
+  return {
+    solution: budget.solved == null ? null : Array.from(budget.solved),
+    status: budget.found > 1 ? 'multiple' : budget.exhausted ? 'unknown' : budget.found ? 'unique' : 'none',
+  }
+}
+
 export function prepare(args: {
   cellCount: number
   digits: number
@@ -144,7 +160,7 @@ function search(state: State, prep: Prepared, budget: Budget, rng: Rng | null): 
   const cell = selectCell(state, rng)
   if (cell < 0) {
     budget.found++
-    if (budget.solutionLimit === 1) budget.solved = state.value.slice()
+    if (budget.solved == null) budget.solved = state.value.slice()
     return
   }
   budget.nodes++

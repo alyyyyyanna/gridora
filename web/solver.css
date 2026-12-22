@@ -1,0 +1,69 @@
+.solver-page {
+  max-width: 950px;
+  margin: 32px auto 64px;
+  padding: 0 20px;
+}
+.solver-page h1 { margin-bottom: 8px; }
+.solver-form {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.solver-form legend { padding: 0 8px; font-weight: 800; }
+.solver-options, .solver-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.solver-options label { display: grid; gap: 5px; font-weight: 700; }
+.solver-page select, .solver-page textarea, .solver-page button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.solver-page button { cursor: pointer; font-weight: 700; }
+.solver-page #solver-run { background: var(--mark); border-color: var(--given); }
+.solver-scroll { overflow-x: auto; padding: 2px; margin: 12px 0; }
+.solver-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--solver-width), minmax(0, 1fr));
+  width: min(100%, 480px);
+  border: 2px solid var(--quiet);
+  background: var(--card);
+}
+.solver-grid.solver-samurai { width: min(100%, 800px); min-width: 560px; border: 0; }
+.solver-cell, .solver-hole {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+}
+.solver-grid .solver-cell {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  font: inherit;
+  font-size: clamp(15px, 3vw, 24px);
+  font-weight: 700;
+}
+.solver-grid .solver-box-right { border-right: 2px solid var(--quiet); }
+.solver-grid .solver-box-bottom { border-bottom: 2px solid var(--quiet); }
+.solver-grid .solver-cell:focus { outline: 2px solid var(--given); outline-offset: -2px; }
+.solver-grid .solver-filled { color: var(--given); }
+.solver-samurai .solver-cell { font-size: clamp(12px, 1.9vw, 19px); }
+.solver-paste, #solver-clue-wrap, .solver-actions { margin-top: 18px; }
+.solver-paste summary { cursor: pointer; font-weight: 700; }
+.solver-page textarea { display: block; width: 100%; box-sizing: border-box; margin: 8px 0; resize: vertical; }
+.solver-page label { font-weight: 700; }
+#solver-clue-help, .solver-paste label { color: var(--quiet); font-weight: 400; }
+#solver-status { font-weight: 700; }
+.solver-page [hidden] { display: none !important; }
