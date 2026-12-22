@@ -30,14 +30,18 @@ export function loadMemory() {
 
 export function saveMemory(memory) {
   const copy = { ...memory, moves: memory.moves.slice(-MOVE_LIMIT) }
-  const text = JSON.stringify(copy)
   try {
-    localStorage.setItem(KEY, text)
+    localStorage.setItem(KEY, JSON.stringify(copy))
   } catch {
     copy.moves = copy.moves.slice(-200)
-    localStorage.setItem(KEY, JSON.stringify(copy))
+    try {
+      localStorage.setItem(KEY, JSON.stringify(copy))
+    } catch {
+      return false
+    }
   }
   memory.moves = copy.moves
+  return true
 }
 
 export function emptyProgress(memory) {

@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { nextHint } from '../engine/hint.ts'
 import { generatePuzzle } from '../generate.ts'
 import { DIFFICULTIES, type Difficulty, type Puzzle, type VariantId } from '../engine/types.ts'
+import { hintInput } from './hint-input.ts'
 
 const VARIANTS: readonly VariantId[] = ['classic', 'diagonal', 'killer', 'samurai', 'arrow', 'thermo']
 
@@ -26,17 +27,14 @@ export function puzzleFromRequest(body: unknown): Puzzle {
   const difficulty = difficultyOf(record.difficulty)
   if (!difficulty) throw new Error('Choose a difficulty')
   const size = sizeOf(record.size)
+  if (record.size != null && size == null) throw new Error('Choose a supported board size')
   return generatePuzzle({ variant, difficulty, size })
 }
 
 export function hintFromRequest(body: unknown) {
   const record = recordOf(body)
-  const puzzle = record.puzzle
-  const values = record.values
-  if (!puzzle || typeof puzzle !== 'object' || !Array.isArray(values)) {
-    throw new Error('Hint needs the current board')
-  }
-  return nextHint(puzzle as Puzzle, values as (number | null)[])
+  const input = hintInput(record.puzzle, record.values)
+  return nextHint(input.puzzle, input.values)
 }
 
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {

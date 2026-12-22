@@ -176,13 +176,13 @@ export function orthogonal(
   return found
 }
 
-export function requireSize(variant: string, size: 6 | 9 | undefined, allowed: readonly (6 | 9)[]): 6 | 9 {
+export function requireSize<T extends 6 | 9>(variant: string, size: 6 | 9 | undefined, allowed: readonly T[]): T {
   if (size == null) {
-    if (allowed.length === 1) return allowed[0] as 6 | 9
+    if (allowed.length === 1) return allowed[0] as T
     throw new Error(`${variant} needs a size: ${allowed.join(' or ')}`)
   }
-  if (!allowed.includes(size)) {
+  if (!(allowed as readonly (6 | 9)[]).includes(size)) {
     throw new Error(`${variant} does not support ${size}×${size}`)
   }
-  return size
+  return size as T
 }

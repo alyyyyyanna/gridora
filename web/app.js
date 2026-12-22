@@ -51,11 +51,16 @@ const view = document.querySelector('#view')
 let game = null
 let busy = false
 let asking = false
+let generation = 0
 
 applyChrome()
 setSound(memory.settings.sound)
 render()
 window.setInterval(paintTimer, 250)
+window.addEventListener('pagehide', () => { if (game) commit() })
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && game?.status === 'playing') game.anchor = Date.now()
+})
 document.querySelector('.top-actions').addEventListener('click', (event) => {
   const button = event.target.closest('[data-theme-set]')
   if (!button) return
@@ -309,6 +314,7 @@ function choice(variant) {
 }
 
 function renderGame(variant) {
+  const request = ++generation
   const picked = choice(variant)
   memory.choices[variant] = picked
   const info = VARIANTS[variant]
@@ -322,7 +328,7 @@ function renderGame(variant) {
   }
   game = null
   view.innerHTML = gameShell(variant, info, picked, `<p class="note">Making a puzzle…</p>`)
-  void freshGame(variant, picked.size, picked.difficulty)
+  void freshGame(variant, picked.size, picked.difficulty, request)
 }
 
 function gameShell(variant, info, picked, stage) {
@@ -654,9 +660,7 @@ async function freshFromPage() {
   render()
 }
 
-async function freshGame(variant, size, difficulty) {
-  if (busy) return
-  busy = true
+async function freshGame(variant, size, difficulty, request) {
   try {
     const response = await fetch('/api?path=api/puzzle', {
       method: 'POST',
@@ -665,6 +669,7 @@ async function freshGame(variant, size, difficulty) {
     })
     const body = await response.json()
     if (!response.ok) throw new Error(body.error || 'The puzzle could not be made')
+    if (request !== generation) return
     const key = `${variant}-${size}-${difficulty}`
     game = {
       key,
@@ -692,11 +697,16 @@ async function freshGame(variant, size, difficulty) {
     const picked = choice(variant)
     if (pageName() === `/${variant}` && `${variant}-${picked.size}-${picked.difficulty}` === key) render()
   } catch (error) {
-    if (pageName() === `/${variant}`) {
-      view.querySelector('#stage').innerHTML = `<p class="blocked">${error.message}</p>`
+    if (request === generation && pageName() === `/${variant}`) {
+      const stage = view.querySelector('#stage')
+      if (stage) {
+        stage.replaceChildren()
+        const message = document.createElement('p')
+        message.className = 'blocked'
+        message.textContent = error.message || 'The puzzle could not be made.'
+        stage.append(message)
+      }
     }
-  } finally {
-    busy = false
   }
 }
 
@@ -808,6 +818,8 @@ function restart() {
 
 async function hint() {
   if (!game || game.status !== 'playing' || game.hintsUsed >= 3 || busy) return
+  const target = game
+  const values = JSON.stringify(game.values)
   busy = true
   try {
     const response = await fetch('/api?path=api/hint', {
@@ -816,6 +828,8 @@ async function hint() {
       body: JSON.stringify({ puzzle: game.puzzle, values: game.values }),
     })
     const body = await response.json()
+    if (game !== target || game.status !== 'playing' || JSON.stringify(game.values) !== values) return
+    if (!response.ok) throw new Error('Hint request failed')
     const hint = body.hint
     if (!hint || hint.cell == null || hint.digit == null) {
       game.note = 'No hint is available for this board.'
@@ -833,6 +847,7 @@ async function hint() {
     commit()
     paintStage()
   } catch {
+    if (game !== target) return
     game.note = 'The hint could not be loaded.'
     paintStage()
   } finally {
@@ -887,9 +902,7 @@ function applySnap(snap) {
   game.pencils = snap.pencils.map((marks) => marks.slice())
   game.selected = snap.selected
   game.mistakes = snap.mistakes
-  game.hintsUsed = snap.hintsUsed
   game.status = snap.status
-  game.elapsedMs = snap.elapsedMs
   game.anchor = Date.now()
   game.recorded = snap.recorded
   game.resultId = snap.resultId
@@ -917,7 +930,7 @@ function commit() {
     game.anchor = Date.now()
   }
   memory.saved[game.key] = game
-  saveMemory(memory)
+  if (!saveMemory(memory)) game.note = 'Browser storage is full or unavailable. Your latest progress could not be saved.'
 }
 
 function elapsed() {

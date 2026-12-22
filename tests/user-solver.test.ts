@@ -1,4 +1,4 @@
-import test from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { readFile } from 'node:fs/promises'
@@ -44,6 +44,17 @@ test('validates board dimensions and clue coordinates', () => {
   const values = Array(441).fill(null)
   values[10] = 1
   assert.throws(() => solveUserPuzzle({ variant: 'samurai', size: 9, values }), /valid digits/)
+  assert.throws(() => solveUserPuzzle({ variant: 'killer', size: 6, values: Array(36).fill(null), clues: '3 r1c1 r3c3' }), /share an edge/)
+})
+
+test('handles large killer cages', () => {
+  const full = Array.from({ length: 81 }, (_, i) => {
+    const r = Math.floor(i / 9), c = i % 9
+    return (r * 3 + Math.floor(r / 3) + c) % 9 + 1
+  })
+  const clues = Array.from({ length: 9 }, (_, r) => '45 ' +
+    Array.from({ length: 9 }, (_, c) => `r${r + 1}c${c + 1}`).join(' ')).join('\n')
+  assert.equal(solveUserPuzzle({ variant: 'killer', size: 9, values: full, clues }).status, 'unique')
 })
 
 test('serves the solver and accepts direct and forwarded solve requests', async () => {

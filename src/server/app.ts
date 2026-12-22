@@ -23,7 +23,6 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.html': 'text/html; charset=utf-8',
   '.ico': 'image/x-icon',
 }
 
@@ -153,7 +152,7 @@ async function isFile(full: string): Promise<boolean> {
 
 async function sendFile(res: ServerResponse, webRoot: string, name: string, method: string, status = 200): Promise<void> {
   const body = await readFile(path.join(webRoot, name))
-  const type = TYPES[path.extname(name)] ?? 'application/octet-stream'
+  const type = name.endsWith('.html') ? 'text/html; charset=utf-8' : TYPES[path.extname(name)] ?? 'application/octet-stream'
   res.writeHead(status, {
     'content-type': type,
     'cache-control': 'no-store',

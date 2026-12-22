@@ -6,6 +6,8 @@ Gridora is a browser Sudoku game with six variants. Each puzzle is generated so 
 
 The home page is a short introduction. Choosing a variant opens the board.
 
+The **Solver** tab accepts custom puzzles. Choose a type and size, enter digits on the board, and select **Solve puzzle**. Killer, Arrow, and Thermo clues can be drawn with the clue tools. The solver reports conflicting clues and multiple solutions.
+
 ## Puzzle variants
 
 | Variant | Board | Extra rule |
@@ -38,7 +40,7 @@ A finished puzzle starts from a base that depends on difficulty (1,000 Easy thro
 
 ## Run locally
 
-Node.js 22 or newer runs the TypeScript directly. There is no compile step and nothing to install.
+Node.js 22.18 or newer runs the TypeScript directly. There is no compile step and nothing to install.
 
 ```sh
 git clone https://github.com/alyyyyyanna/gridora.git

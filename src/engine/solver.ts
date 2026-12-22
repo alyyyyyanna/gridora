@@ -331,31 +331,42 @@ function propagate(state: State, prep: Prepared): boolean {
     if (allPlaced) return placedSum === cage.sum ? 'ok' : 'fail'
 
     const keep = new Uint16Array(cage.cells.length)
-    let found = false
-    const chosen: number[] = []
-    const walk = (position: number, sum: number, used: number): void => {
-      if (sum > cage.sum) return
-      if (position === cage.cells.length) {
-        if (sum !== cage.sum) return
-        found = true
-        for (let index = 0; index < chosen.length; index++) {
-          keep[index] = (keep[index] ?? 0) | bit(chosen[index] as number)
-        }
-        return
-      }
-      let mask = state.cand[cage.cells[position] as number] ?? 0
+    // A used-digit mask determines both the position and the sum. Cache
+    // feasibility so large cages do not enumerate every permutation.
+    const memo = new Map<number, boolean>()
+    const canFinish = (position: number, sum: number, used: number): boolean => {
+      if (sum > cage.sum) return false
+      if (position === cage.cells.length) return sum === cage.sum
+      const cached = memo.get(used)
+      if (cached !== undefined) return cached
+      let mask = (state.cand[cage.cells[position] as number] ?? 0) & ~used
       while (mask) {
         const flag = mask & -mask
-        const digit = digitFromBit(flag)
         mask ^= flag
-        if (used & flag) continue
-        chosen.push(digit)
-        walk(position + 1, sum + digit, used | flag)
-        chosen.pop()
+        if (canFinish(position + 1, sum + digitFromBit(flag), used | flag)) {
+          memo.set(used, true)
+          return true
+        }
+      }
+      memo.set(used, false)
+      return false
+    }
+    if (!canFinish(0, 0, 0)) return 'fail'
+    const visited = new Set<number>()
+    const collect = (position: number, sum: number, used: number): void => {
+      if (position === cage.cells.length || visited.has(used)) return
+      visited.add(used)
+      let mask = (state.cand[cage.cells[position] as number] ?? 0) & ~used
+      while (mask) {
+        const flag = mask & -mask
+        mask ^= flag
+        const nextSum = sum + digitFromBit(flag)
+        if (!canFinish(position + 1, nextSum, used | flag)) continue
+        keep[position] = (keep[position] ?? 0) | flag
+        collect(position + 1, nextSum, used | flag)
       }
     }
-    walk(0, 0, 0)
-    if (!found) return 'fail'
+    collect(0, 0, 0)
     let changed = false
     for (let index = 0; index < cage.cells.length; index++) {
       const cell = cage.cells[index] as number

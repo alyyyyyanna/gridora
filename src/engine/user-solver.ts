@@ -73,6 +73,18 @@ export function solveUserPuzzle(body: unknown) {
       }
       const id = 'input-' + lineIndex
       if (variant === 'killer') {
+        const remaining = new Set(cells.slice(1))
+        const connected = [cells[0]!]
+        while (connected.length) {
+          const current = geometry.cells[connected.pop()!]!
+          for (const next of remaining) {
+            const cell = geometry.cells[next]!
+            if (Math.abs(cell.row - current.row) + Math.abs(cell.col - current.col) !== 1) continue
+            remaining.delete(next)
+            connected.push(next)
+          }
+        }
+        if (remaining.size) throw new Error('Cells in each cage must share an edge.')
         if (sum < cells.length * (cells.length + 1) / 2 || sum > cells.length * (2 * size - cells.length + 1) / 2) {
           throw new Error('A cage sum is outside the possible range.')
         }
