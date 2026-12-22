@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/api/puzzle", "destination": "/api?path=api/puzzle" },
     { "source": "/api/hint", "destination": "/api?path=api/hint" },
+    { "source": "/api/solve", "destination": "/api?path=api/solve" },
     { "source": "/((?!api/).*)", "destination": "/api?path=$1" }
   ],
   "functions": {

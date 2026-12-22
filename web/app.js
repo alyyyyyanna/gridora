@@ -68,7 +68,7 @@ document.querySelector('.howto-open').addEventListener('click', () => {
   const name = pageName().slice(1)
   howtoDialog.innerHTML = name === 'solver'
     ? `<div class="howto-head"><h1>Using the solver</h1><button class="text-btn" type="button" data-close-howto>Close</button></div>
-      <p>Choose the puzzle type and size, then enter the given digits or paste a grid. For Killer, Arrow, and Thermo, enter the variant clues using the format shown on the page.</p>
+      <p>Choose the puzzle type and size, then select cells and enter digits with the keypad or keyboard. For Killer, Arrow, and Thermo, use the clue tool to select cells on the board and add each clue.</p>
       <p>Select Solve puzzle to see a completed grid. The solver will tell you if there are multiple solutions or if the clues conflict.</p>`
     : howtoHtml(VARIANTS[name] ? name : null)
   howtoDialog.showModal()

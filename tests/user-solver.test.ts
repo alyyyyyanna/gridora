@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import path from 'node:path'
+import { readFile } from 'node:fs/promises'
 import { solveUserPuzzle } from '../src/engine/user-solver.ts'
+import { startServer } from '../src/server/app.ts'
 
 const solved = [...'123456456123234561561234345612612345'].map(Number)
 const puzzle = solved.map((n, i) => i === 0 || i === 20 ? null : n)
@@ -41,4 +44,26 @@ test('validates board dimensions and clue coordinates', () => {
   const values = Array(441).fill(null)
   values[10] = 1
   assert.throws(() => solveUserPuzzle({ variant: 'samurai', size: 9, values }), /valid digits/)
+})
+
+test('serves the solver and accepts direct and forwarded solve requests', async () => {
+  const server = await startServer({ port: 0, webRoot: path.join(import.meta.dirname, '../web') })
+  try {
+    assert.equal((await fetch(server.url + '/solver')).status, 200)
+    for (const route of ['/api/solve', '/api?path=api/solve']) {
+      const response = await fetch(server.url + route, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ variant: 'classic', size: 6, values: puzzle }),
+      })
+      assert.equal(response.status, 200)
+      assert.deepEqual((await response.json() as { grid: number[] }).grid, solved)
+    }
+    const config = JSON.parse(await readFile(path.join(import.meta.dirname, '../vercel.json'), 'utf8')) as {
+      rewrites: { source: string; destination: string }[]
+    }
+    assert.ok(config.rewrites.some((rule) => rule.source === '/api/solve' && rule.destination === '/api?path=api/solve'))
+  } finally {
+    await server.close()
+  }
 })
